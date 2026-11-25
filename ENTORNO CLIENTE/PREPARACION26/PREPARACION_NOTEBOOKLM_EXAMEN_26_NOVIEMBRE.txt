@@ -1,0 +1,690 @@
+INSTRUCCIONES PARA PREPARAR EL EXAMEN CON NOTEBOOKLM
+Examen: 26 de noviembre de 2026
+Temas: Tema 4 (Eventos y DOM) y Tema 5 (Formularios, validación y expresiones regulares)
+Inicio: sábado 21 de noviembre, por la tarde
+Días disponibles: 21, 22, 23, 24 y 25
+Objetivo: llegar al examen dominando los puntos prácticos, sabiendo explicar los conceptos y siendo capaz de escribir código sin autocompletado.
+
+====================================================================
+1. CÓMO USAR ESTE FICHERO EN NOTEBOOKLM
+====================================================================
+
+Sube a NotebookLM estos recursos, si los tienes:
+
+- DWEC_Tema4_Eventos_y_DOM.pdf
+- DWEC_Tema5A_Formularios_y_validacion.pdf
+- DWEC_Tema5B_Expresiones_regulares.pdf
+- Este fichero de plan de estudio
+- Tus apuntes propios, si los tienes
+- Capturas o transcripciones de clases, si existen
+- Ejercicios resueltos en clase, si los tienes
+
+No subas material irrelevante ni documentos de otros temas: NotebookLM responderá mejor si el cuaderno se centra solo en los Temas 4 y 5.
+
+Crea un único cuaderno llamado:
+
+DWEC - Examen 26 noviembre - Temas 4 y 5
+
+Dentro, usa primero el chat para estudiar y después genera resúmenes, preguntas y mapas conceptuales.
+
+Regla importante:
+No pidas a NotebookLM que te dé todo resumido y lo memorices. Úsalo para explicarte, hacerte preguntas, corregir tu razonamiento y generar ejercicios. Después escribe el código tú mismo.
+
+====================================================================
+2. REGLAS DE ESTUDIO
+====================================================================
+
+1. Estudia escribiendo código, no solo leyendo.
+2. Después de leer una explicación, cierra el PDF y escribe lo que recuerdes.
+3. Si no puedes explicar un concepto en voz alta, no lo tienes dominado.
+4. Cada fallo se anota en un archivo errores.md con este formato:
+
+Entrada:
+Esperado:
+Real:
+Línea o regla implicada:
+Cambio realizado:
+
+5. Crea tarjetas de repaso con este formato:
+
+Pregunta:
+Respuesta:
+Ejemplo mínimo de código:
+
+6. Una tarjeta solo se considera dominada si la aciertas dos sesiones seguidas.
+7. Si un día no puedes estudiar todo, prioriza el entregable práctico; no sacrifiques el simulacro del día 25.
+8. No copies código del PDF sin entenderlo. Cambia nombres, textos, condiciones o ejemplos para comprobar que entiendes la lógica.
+
+====================================================================
+3. ESTRUCTURA DE CARPETAS
+====================================================================
+
+Crea esta estructura en tu ordenador:
+
+ENTORNO CLIENTE/ESTUDIO_T4_T5/
+├── apuntes-t4.md
+├── apuntes-t5.md
+├── flashcards.md
+├── errores.md
+├── 01-lista-tareas/
+├── 03-inscripcion/
+├── 04-regex/
+└── 05-chuleta/
+
+Dentro de cada carpeta de práctica, separa siempre:
+
+- index.html
+- styles.css
+- script.js
+
+Abre los proyectos con Live Server en Visual Studio Code, no con file://.
+
+====================================================================
+4. PROMPTS PARA NOTEBOOKLM
+====================================================================
+
+Copia estos prompts en el chat de NotebookLM según el día.
+
+--------------------------------------------------------------------
+PROMPT GENERAL INICIAL
+--------------------------------------------------------------------
+
+Actúa como mi profesor de Desarrollo Web en Entorno Cliente. Voy a examinarme el 26 de noviembre de los Temas 4 y 5: Eventos y DOM, Formularios y validación, y Expresiones regulares.
+
+Mis recursos son los PDFs del tema y este plan de estudio.
+
+Quiero que:
+1. Expliques los conceptos de forma clara y práctica.
+2. Cites siempre la página o sección del PDF de la que sacas la información.
+3. Me hagas preguntas de comprobación después de cada explicación.
+4. Me propongas ejercicios cortos de código.
+5. Corrijas mis respuestas indicando qué está bien, qué falta y qué error conceptual cometí.
+6. No me des la solución completa hasta que lo haya intentado yo primero.
+7. Priorices las trampas típicas de examen y los puntos prácticos.
+
+Empieza preguntándome qué parte quiero estudiar hoy.
+
+--------------------------------------------------------------------
+PROMPT PARA EL SÁBADO 21: DOM Y EVENTOS
+--------------------------------------------------------------------
+
+Voy a estudiar hoy el Tema 4: Eventos y DOM.
+
+Explícame solo lo imprescindible para resolver ejercicios prácticos:
+
+1. Árbol de nodos: padre, hijo, hermano y descendiente.
+2. querySelector, querySelectorAll y getElementById.
+3. Diferencia entre textContent e innerHTML.
+4. classList: add, remove, toggle y contains.
+5. Propiedades frente a atributos.
+6. dataset.
+7. createElement, append, prepend y remove.
+8. addEventListener.
+9. event.target frente a event.currentTarget.
+10. Captura, destino y burbujeo.
+11. preventDefault, stopPropagation y return false.
+12. Delegación de eventos con closest.
+13. once y removeEventListener.
+
+Después de cada bloque:
+- Dame un ejemplo mínimo de código.
+- Hazme 3 preguntas cortas.
+- Dame un ejercicio práctico para hacer sin ver la solución.
+- Cuando responda, corrígeme como si fueras mi profesor.
+
+No me expliques todo de golpe. Ve bloque por bloque.
+
+--------------------------------------------------------------------
+PROMPT PARA CREAR LA LISTA DE TAREAS
+--------------------------------------------------------------------
+
+Quiero crear una lista de tareas interactiva con HTML, CSS y JavaScript separados.
+
+Requisitos:
+- Un input para escribir una tarea.
+- Un botón para añadirla.
+- Las tareas deben numerarse automáticamente.
+- Cada tarea debe tener un botón para marcarla como completada.
+- Cada tarea debe tener un botón para borrarla.
+- Debe mostrarse un resumen con el total de tareas y las completadas.
+- El resumen debe actualizarse siempre correctamente.
+- Los eventos de los botones deben gestionarse mediante delegación en el ul.
+- Al borrar una tarea, el foco debe volver al input de nueva tarea.
+- Debe funcionar también con tareas añadidas después de cargar la página.
+
+No me des el código completo todavía. Primero:
+1. Explícame la estructura HTML necesaria.
+2. Dime qué eventos necesito.
+3. Dime dónde debe ir el listener y por qué.
+4. Dame pistas para implementar la delegación con closest.
+5. Cuando lo pida, revisa mi código línea por línea.
+
+--------------------------------------------------------------------
+PROMPT PARA EL DOMINGO 22: FORMULARIOS Y VALIDACIÓN
+--------------------------------------------------------------------
+
+Voy a estudiar hoy el Tema 5A: Formularios y validación.
+
+Explícame estos puntos con ejemplos de código:
+
+1. Relación entre label, id y name.
+2. action y method.
+3. fieldset y legend.
+4. Qué control de formulario usar en cada caso.
+5. Cómo leer el valor de input text, number, select, radio, checkbox y file.
+6. valueAsNumber y por qué es mejor que Number() para inputs numéricos.
+7. Validación HTML: required, type, minlength, min, max, step y pattern.
+8. Eventos submit, input y change.
+9. validity y sus indicadores.
+10. checkValidity, reportValidity y setCustomValidity.
+11. novalidate.
+12. FormData.
+13. Cómo validar todos los campos y enfocar el primero inválido.
+14. Cómo mostrar errores accesibles con aria-invalid y un elemento de error.
+
+Después de cada bloque:
+- Dame un ejemplo mínimo.
+- Hazme preguntas de comprobación.
+- Dame un ejercicio práctico.
+- Corrige mis respuestas y mi código.
+
+--------------------------------------------------------------------
+PROMPT PARA EL PROYECTO DE INSCRIPCIÓN
+--------------------------------------------------------------------
+
+Quiero construir un formulario de inscripción con validación en JavaScript.
+
+Campos:
+- Nombre: obligatorio, entre 2 y 60 caracteres después de hacer trim.
+- Correo electrónico: obligatorio y con formato válido.
+- Plazas: número entero entre 1 y 5.
+- Taller: select obligatorio con una opción vacía inicial.
+- Imagen: opcional, solo JPEG o PNG y como máximo 2 MB.
+- Condiciones: checkbox obligatorio.
+
+Requisitos:
+- Usar validación HTML cuando sea posible.
+- Usar JavaScript para mensajes personalizados y validaciones adicionales.
+- Crear una función validar(campo).
+- La función debe limpiar primero el error anterior con setCustomValidity("").
+- Debe distinguir valueMissing, typeMismatch y otros errores.
+- Debe escribir el mensaje en un elemento con id error-NOMBRE_DEL_CAMPO.
+- Debe usar aria-invalid.
+- Debe devolver true o false.
+- En submit, validar todos los campos, enfocar el primero inválido y simular el envío con FormData.
+- Revalidar con input o change solo después del primer intento de envío.
+
+No me des todo el código de golpe. Guíame por pasos:
+1. Estructura HTML.
+2. Lectura correcta de cada campo.
+3. Función validar(campo).
+4. Manejo del submit.
+5. Revalidación.
+6. Pruebas.
+
+Cuando tenga una versión, revísala y dime errores concretos.
+
+--------------------------------------------------------------------
+PROMPT PARA LA MATRIZ DE PRUEBAS
+--------------------------------------------------------------------
+
+Genera una matriz de pruebas para mi formulario de inscripción.
+
+Quiero al menos 12 casos que incluyan:
+- Campos vacíos.
+- Espacios en blanco.
+- Formato incorrecto.
+- Valores fuera de rango.
+- Valores límite válidos.
+- Archivo con extensión no permitida.
+- Archivo demasiado grande.
+- Checkbox sin marcar.
+- Envío correcto.
+- Comportamiento tras corregir un error.
+
+Formato de la tabla:
+
+Caso | Entrada | Resultado esperado | Resultado observado | Regla implicada | Cambio necesario
+
+No me des todavía el resultado observado: yo debo probarlo en el navegador y rellenarlo.
+
+--------------------------------------------------------------------
+PROMPT PARA EL LUNES 23: EXPRESIONES REGULARES
+--------------------------------------------------------------------
+
+Voy a estudiar hoy el Tema 5B: Expresiones regulares.
+
+Explícame estos puntos con ejemplos:
+
+1. Diferencia entre buscar y validar.
+2. Anclas ^ y $.
+3. Clases de caracteres y rangos.
+4. Escapes de caracteres especiales.
+5. Cuantificadores: *, +, ?, {n}, {n,}, {n,m}.
+6. Grupos y grupos sin captura.
+7. Alternancia |.
+8. Banderas i, g, m, s y u.
+9. Literal /patrón/ frente a new RegExp().
+10. test, match, replace y split.
+11. Problema de lastIndex con la bandera g y test().
+12. pattern en HTML: sin barras, coincidencia completa y comportamiento con campo vacío.
+13. Diferencia entre formato y significado, por ejemplo en un DNI.
+
+Después de cada bloque:
+- Dame un ejemplo.
+- Hazme 3 preguntas.
+- Dame un patrón para escribir yo.
+- Corrige mi respuesta.
+
+--------------------------------------------------------------------
+PROMPT PARA EJERCICIOS DE REGEX
+--------------------------------------------------------------------
+
+Genera ejercicios de expresiones regulares para el Tema 5B.
+
+Quiero practicar estos patrones:
+- Una cifra.
+- Código de aula con formato AULA- seguido de dos dígitos.
+- Alias de 3 a 12 caracteres con minúsculas, cifras o guion bajo.
+- Extensión .jpg o .png.
+- Teléfono opcional.
+- Extracción de cantidades.
+- Normalización de espacios múltiples.
+- Modalidad presencial u online sin distinguir mayúsculas.
+- DNI con letra de control.
+
+Para cada ejercicio dame:
+1. Enunciado.
+2. Casos válidos.
+3. Casos inválidos.
+4. Casos límite.
+5. Pista si me atasco.
+6. Solución solo cuando se la pida.
+
+Después quiero que me hagas escribir pruebas con console.assert y una tabla de casos.
+
+--------------------------------------------------------------------
+PROMPT PARA EL MARTES 24: INTEGRACIÓN
+--------------------------------------------------------------------
+
+Quiero integrar expresiones regulares en mi formulario de inscripción.
+
+Añade estos campos:
+- Alias: obligatorio, con pattern para minúsculas, cifras y guion bajo, entre 3 y 12 caracteres.
+- Teléfono: opcional, validado con JavaScript.
+
+Dime:
+1. Qué reglas deben ir en HTML y cuáles en JavaScript.
+2. Cómo escribir el atributo pattern correctamente.
+3. Cómo validar el teléfono solo si el usuario ha escrito algo.
+4. Cómo mostrar mensajes de error accesibles.
+5. Cómo crear al menos 6 casos de prueba.
+6. Cómo detectar errores típicos.
+
+Después revisa el código que te pegue.
+
+--------------------------------------------------------------------
+PROMPT PARA EL MIÉRCOLES 25: SIMULACRO
+--------------------------------------------------------------------
+
+Hazme un simulacro de examen de los Temas 4 y 5.
+
+Condiciones:
+- No me des las respuestas hasta que haya respondido todo.
+- Hazlo en dos partes: preguntas cortas y ejercicios de código.
+- No permitas que use autocompletado ni consola.
+- Después corrige cada respuesta con una rúbrica.
+- Dime qué puntos habría perdido en un examen real.
+- Convierte cada fallo en una tarjeta de repaso.
+
+Parte 1: 12 preguntas cortas sobre DOM, eventos, formularios, validación y expresiones regulares.
+
+Parte 2: 3 ejercicios de código:
+A. Delegación de eventos y modificación del DOM.
+B. Validación de un campo con mensajes accesibles.
+C. Escritura de patrones de expresiones regulares.
+
+Empieza solo con la Parte 1.
+
+--------------------------------------------------------------------
+PROMPT PARA GENERAR TARJETAS
+--------------------------------------------------------------------
+
+A partir de los temas 4 y 5, genera 20 tarjetas de repaso.
+
+Formato:
+
+Tarjeta N
+Pregunta:
+Respuesta:
+Ejemplo mínimo de código:
+Error típico relacionado:
+
+Incluye especialmente:
+- querySelectorAll estático.
+- target y currentTarget.
+- preventDefault y stopPropagation.
+- return false con addEventListener.
+- textContent e innerHTML.
+- classList.
+- createElement y append.
+- valueAsNumber.
+- checked.
+- validity.
+- checkValidity y reportValidity.
+- setCustomValidity.
+- novalidate.
+- FormData.
+- Anclas en regex.
+- Grupos sin captura.
+- Bandera g y lastIndex.
+- pattern en HTML.
+
+--------------------------------------------------------------------
+PROMPT PARA LA CHULETA FINAL
+--------------------------------------------------------------------
+
+Genera una chuleta de una sola página para repasar justo antes del examen.
+
+Debe incluir:
+- Sintaxis esencial de DOM.
+- Eventos y delegación.
+- Tabla de lectura de controles de formulario.
+- Validación HTML y JavaScript.
+- Métodos de validación.
+- Expresiones regulares esenciales.
+- Las 15 trampas más frecuentes.
+- Reglas para responder en el examen.
+
+Formato: muy compacto, con tablas y ejemplos mínimos. No incluyas explicaciones largas.
+
+====================================================================
+5. PLAN DIARIO ADAPTADO
+====================================================================
+
+--------------------------------------------------------------------
+SÁBADO 21 - TARDE - TEMA 4 ESENCIAL
+--------------------------------------------------------------------
+
+Duración total: 2 horas y 30 minutos.
+
+1. Preparación - 15 minutos
+- Crea las carpetas y archivos indicados.
+- Abre Visual Studio Code y Live Server.
+- Sube los PDFs y este fichero a NotebookLM.
+
+2. DOM esencial - 40 minutos
+Usa el prompt de DOM y eventos.
+Estudia:
+- querySelector, querySelectorAll y getElementById.
+- textContent frente a innerHTML.
+- classList.
+- dataset.
+- createElement, append y remove.
+- children frente a childNodes.
+
+3. Eventos y delegación - 45 minutos
+Estudia:
+- addEventListener.
+- target y currentTarget.
+- Captura, destino y burbujeo.
+- preventDefault y stopPropagation.
+- Delegación con closest.
+
+4. Entregable: lista de tareas - 60 minutos
+Crea 01-lista-tareas con:
+- Añadir tareas numeradas.
+- Marcar como completadas.
+- Borrar tareas.
+- Resumen Total y Completadas.
+- Delegación en el ul.
+- Foco al input al borrar.
+
+5. Cierre - 15 minutos
+Crea 8 tarjetas sobre:
+- querySelector que devuelve null.
+- NodeList estática.
+- textContent frente a innerHTML.
+- target frente a currentTarget.
+- preventDefault.
+- return false.
+- Delegación.
+- addEventListener sin paréntesis.
+
+--------------------------------------------------------------------
+DOMINGO 22 - TEMA 5A COMPLETO
+--------------------------------------------------------------------
+
+Duración total: 3 horas y 30 minutos.
+
+1. Repaso - 20 minutos
+- Repasa las tarjetas del tema 4.
+- Reescribe de memoria el listener delegado de la lista.
+
+2. Teoría de formularios - 50 minutos
+Usa el prompt de formularios y validación.
+Estudia:
+- label, id y name.
+- Lectura de controles.
+- Validación HTML.
+- Eventos submit, input y change.
+- validity, checkValidity, reportValidity y setCustomValidity.
+
+3. Proyecto de inscripción - 2 horas
+Crea 03-inscripcion con todos los campos indicados.
+Implementa validar(campo), submit, FormData, foco al primer error y revalidación posterior.
+
+4. Matriz de pruebas - 45 minutos
+Prueba los 12 casos generados por NotebookLM.
+Rellena la columna de resultado observado.
+Registra al menos 3 errores en errores.md.
+
+5. Cierre - 15 minutos
+Crea 8 tarjetas de formularios.
+
+--------------------------------------------------------------------
+LUNES 23 - EXPRESIONES REGULARES
+--------------------------------------------------------------------
+
+Duración total: 2 horas y 30 minutos.
+
+1. Repaso - 15 minutos
+- Repasa las tarjetas del tema 5A.
+- Escribe de memoria la función validar(campo).
+
+2. Teoría de regex - 45 minutos
+Usa el prompt de expresiones regulares.
+Estudia:
+- Anclas.
+- Clases y escapes.
+- Cuantificadores.
+- Grupos y alternancia.
+- Banderas.
+- test, match, replace y split.
+
+3. Ejercicios - 60 minutos
+Crea 04-regex/ejercicios.js y 04-regex/pruebas.js.
+Resuelve:
+- Cifra.
+- AULA-XX.
+- Alias.
+- Extensión.
+- Teléfono.
+- Extracción de cantidades.
+- Normalización de espacios.
+- Modalidad.
+- DNI.
+
+4. Cierre - 15 minutos
+Explica por escrito por qué esto falla:
+
+const r = /^\d+$/g;
+r.test("123"); // true
+r.test("123"); // false
+
+La causa es lastIndex por la bandera g.
+Para validar, no uses g.
+
+Crea 8 tarjetas.
+
+--------------------------------------------------------------------
+MARTES 24 - INTEGRACIÓN Y ERRORES
+--------------------------------------------------------------------
+
+Duración total: 2 horas y 30 minutos.
+
+1. Repaso - 20 minutos
+- Repasa tarjetas de regex.
+- Reescribe de memoria el patrón del móvil.
+
+2. Métodos y patrones - 40 minutos
+Estudia:
+- test, match, replace y split.
+- pattern en HTML.
+- Formato frente a significado.
+- DNI.
+
+3. Integración - 60 minutos
+Añade al formulario:
+- Alias con pattern.
+- Teléfono opcional validado con JavaScript.
+- Al menos 6 casos de prueba documentados.
+
+4. Caza de errores - 45 minutos
+Revisa errores.md.
+Convierte cada error repetido en una tarjeta.
+Repasa especialmente:
+- addEventListener con paréntesis.
+- this en funciones flecha.
+- disabled = "false".
+- innerHTML con datos de usuario.
+- Number("").
+- value frente a checked.
+- novalidate.
+- lastIndex con g.
+- Anclas mal agrupadas.
+
+5. Cierre - 15 minutos
+Crea las tarjetas que falten.
+
+--------------------------------------------------------------------
+MIÉRCOLES 25 - SIMULACRO Y CIERRE
+--------------------------------------------------------------------
+
+Duración total: 3 horas.
+No recortes esta sesión.
+
+1. Repaso global - 30 minutos
+- Pasa todas las tarjetas.
+- Marca en rojo las falladas.
+
+2. Simulacro - 75 minutos
+Usa el prompt de simulacro.
+Hazlo en papel, sin autocompletado, consola ni PDFs.
+
+3. Corrección - 45 minutos
+Corrige con los PDFs y NotebookLM.
+Cada fallo se convierte en una tarjeta nueva y en una línea de la chuleta.
+
+4. Chuleta final - 30 minutos
+Crea 05-chuleta/chuleta.md con una sola página.
+Incluye:
+- Sintaxis de DOM.
+- Eventos y delegación.
+- Tabla de lectura de controles.
+- Validación.
+- Patrones clave.
+- Trampas.
+- Reglas de examen.
+
+====================================================================
+6. CHECKLIST DE DOMINIO
+====================================================================
+
+Marca cada punto solo si puedes hacerlo sin mirar apuntes.
+
+TEMA 4
+
+- Puedo dibujar el árbol de nodos de un HTML.
+- Sé explicar por qué cambiar el DOM no modifica el archivo HTML.
+- Elijo correctamente entre querySelector, querySelectorAll y getElementById.
+- Sé que querySelectorAll no incluye elementos nuevos.
+- Cambio texto, clases y atributos sin confundirlos.
+- Creo un elemento completo con createElement, textContent, dataset y append.
+- Explico target y currentTarget.
+- Ordeno captura, destino y burbujeo.
+- Distingo preventDefault, stopPropagation y return false.
+- Escribo un listener delegado con closest.
+- Explico once y removeEventListener.
+- Mantengo accesibilidad con aria-pressed o aria-expanded.
+
+TEMA 5A
+
+- Relaciono label, id y name.
+- Leo cada control con su propiedad correcta.
+- Explico por qué Number("") es 0.
+- Asigno reglas a HTML o JavaScript correctamente.
+- Uso validity y sus indicadores.
+- Distingo checkValidity, reportValidity y setCustomValidity.
+- Sé qué eventos cubren submit, input y change.
+- Explico qué hace novalidate.
+- Escribo validar(campo) completa.
+- Valido todos los campos y enfoco el primero inválido.
+- Sé qué entra y qué no entra en FormData.
+- Sé que 2 MB son 2.000.000 bytes.
+
+TEMA 5B
+
+- Distingo buscar de validar.
+- Uso anclas correctamente.
+- Entiendo cuantificadores y grupos.
+- Diferencio grupos con y sin captura.
+- Uso las banderas correctamente.
+- Escribo patrones de alias, código, extensión, teléfono y modalidad.
+- Explico el problema de lastIndex con g.
+- Sé qué hace pattern en HTML.
+- Combino patrón y regla de cálculo.
+
+====================================================================
+7. TRAMPAS QUE DEBES MEMORIZAR
+====================================================================
+
+1. querySelectorAll es estático.
+2. Usa textContent, no innerHTML, con datos de usuario.
+3. boton.disabled = "false" no habilita el botón.
+4. addEventListener("click", fn()) ejecuta la función al registrarla.
+5. En una función flecha, this no es el elemento.
+6. preventDefault no detiene el burbujeo.
+7. return false no cancela con addEventListener.
+8. Dos funciones flecha iguales no son la misma referencia.
+9. Number("") es 0.
+10. En checkbox se usa checked, no value.
+11. required no detecta una cadena de espacios.
+12. novalidate no desactiva la API de validación.
+13. checkValidity no muestra errores; reportValidity sí.
+14. La bandera g puede alterar lastIndex en test().
+15. ^rojo|azul$ no agrupa la alternancia; usa ^(?:rojo|azul)$.
+
+Extra:
+- reset() no limpia mensajes personalizados ni setCustomValidity.
+- Object.fromEntries(FormData) pierde claves repetidas.
+- 2 MB son 2.000.000 bytes.
+
+====================================================================
+8. LA MAÑANA DEL EXAMEN
+====================================================================
+
+- Repasa solo la chuleta y la tabla de trampas.
+- No estudies contenido nuevo.
+- Dedica 10 minutos a repasar:
+  - Captura, destino y burbujeo.
+  - preventDefault frente a stopPropagation.
+  - Lectura de controles.
+  - Patrones clave.
+  - lastIndex con g.
+
+En el examen:
+- Si piden explicar, nombra el mecanismo y pon un ejemplo de una línea.
+- Si piden código, separa HTML, CSS y JS.
+- No uses innerHTML con datos de usuario.
+- En expresiones regulares, ancla siempre y explica qué no cubre el patrón.
