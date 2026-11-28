@@ -1,0 +1,999 @@
+/*
+ * Hoja de estilos principal del Club Deportivo Atlántida.
+ * He usado variables CSS arriba del todo para mantener la misma paleta verde/azul en toda la web
+ * y Flexbox/Grid para que el diseño se adapte bien tanto al ordenador como al móvil.
+ */
+
+/* Variables de color, bordes redondeados y sombras reutilizables */
+:root {
+    --color-primario: #1b6b4a;
+    --color-primario-oscuro: #134d35;
+    --color-secundario: #0f4c75;
+    --color-acento: #f59e0b;
+    --color-peligro: #c0392b;
+    --color-fondo: #f3f6f4;
+    --color-superficie: #ffffff;
+    --color-borde: #dce5df;
+    --color-texto: #1e293b;
+    --color-texto-suave: #64748b;
+    --radio: 12px;
+    --sombra: 0 4px 14px rgba(15, 35, 25, 0.06);
+}
+
+/* Reseteo básico para evitar márgenes raros entre navegadores */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Uso flex en columna en el body para que el footer se quede siempre abajo aunque haya poco contenido */
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    color: var(--color-primario);
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* Contenedor centrado para alinear cabecera, cuerpo y pie de página */
+.contenedor {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+/* ---------- Cabecera y menú principal ---------- */
+.cabecera {
+    background: linear-gradient(135deg, var(--color-primario-oscuro), var(--color-primario));
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.cabecera-contenido {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: #ffffff;
+}
+
+.marca-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 4px;
+}
+
+.marca-titulo {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.marca-subtitulo {
+    display: block;
+    font-size: 0.78rem;
+    opacity: 0.88;
+}
+
+.menu-principal ul {
+    list-style: none;
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.menu-principal a {
+    display: inline-block;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.menu-principal a:hover,
+.menu-principal a.activo {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+/* ---------- Zona central ---------- */
+.contenido-principal {
+    flex: 1;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.cabecera-pagina {
+    margin-bottom: 1.5rem;
+}
+
+.cabecera-pagina h1 {
+    font-size: 1.85rem;
+    color: var(--color-primario-oscuro);
+    margin-bottom: 0.25rem;
+}
+
+.cabecera-pagina p {
+    color: var(--color-texto-suave);
+}
+
+/* ---------- Botones reutilizables ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.62rem 1.15rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-sm {
+    padding: 0.4rem 0.78rem;
+    font-size: 0.84rem;
+}
+
+.btn-primario {
+    background-color: var(--color-primario);
+    color: #ffffff;
+}
+
+.btn-primario:hover {
+    background-color: var(--color-primario-oscuro);
+}
+
+.btn-secundario {
+    background-color: var(--color-secundario);
+    color: #ffffff;
+}
+
+.btn-secundario:hover {
+    background-color: #0b3a5a;
+}
+
+.btn-contorno {
+    background-color: #ffffff;
+    border-color: var(--color-borde);
+    color: var(--color-texto);
+}
+
+.btn-contorno:hover {
+    border-color: var(--color-primario);
+    color: var(--color-primario);
+}
+
+.btn-peligro {
+    background-color: var(--color-peligro);
+    color: #ffffff;
+}
+
+.btn-peligro:hover {
+    background-color: #9e2c20;
+}
+
+/* ---------- Mensajes de éxito y error ---------- */
+.alerta {
+    padding: 0.9rem 1.15rem;
+    border-radius: var(--radio);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.alerta-exito {
+    background-color: #e8f7ef;
+    color: #145a38;
+    border-color: #b7e4ca;
+}
+
+.alerta-error {
+    background-color: #fdecec;
+    color: #92231b;
+    border-color: #f5bebb;
+}
+
+/* ---------- Portada (Hero y accesos rápidos) ---------- */
+.hero {
+    background: linear-gradient(135deg, #ffffff 0%, #eaf4ee 100%);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 2rem;
+    box-shadow: var(--sombra);
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 2.25rem;
+}
+
+.etiqueta-hero {
+    display: inline-block;
+    background-color: #d7efe2;
+    color: var(--color-primario-oscuro);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.hero h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--color-primario-oscuro);
+    margin-bottom: 0.75rem;
+}
+
+.hero p {
+    color: var(--color-texto-suave);
+    margin-bottom: 1.25rem;
+}
+
+.hero-acciones {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.hero-accesos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+}
+
+.acceso-rapido {
+    background-color: #ffffff;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    padding: 1rem;
+    color: var(--color-texto);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.acceso-rapido:hover {
+    border-color: var(--color-primario);
+    transform: translateY(-2px);
+}
+
+.acceso-rapido strong {
+    display: block;
+    color: var(--color-primario-oscuro);
+    margin-bottom: 0.2rem;
+}
+
+.acceso-rapido span {
+    font-size: 0.84rem;
+    color: var(--color-texto-suave);
+}
+
+/* ---------- Paneles y layouts de dos columnas ---------- */
+.bloque-seccion {
+    margin-bottom: 2.5rem;
+}
+
+.seccion-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+    flex-wrap: wrap;
+}
+
+.seccion-cabecera h2 {
+    font-size: 1.45rem;
+    color: var(--color-primario-oscuro);
+}
+
+.subtitulo-seccion {
+    color: var(--color-texto-suave);
+    font-size: 0.92rem;
+}
+
+.panel {
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1.4rem;
+    box-shadow: var(--sombra);
+    margin-bottom: 1.5rem;
+}
+
+.panel h2 {
+    font-size: 1.22rem;
+    color: var(--color-primario-oscuro);
+    margin-bottom: 1rem;
+}
+
+/* Dejo 360px fijos para el formulario a la izquierda y el resto para el listado a la derecha */
+.layout-dos-columnas {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.layout-citas-superior {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+/* ---------- Formularios y buscadores ---------- */
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.fila-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.campo label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--color-texto);
+}
+
+.campo input,
+.campo select,
+.campo textarea,
+.form-busqueda input {
+    width: 100%;
+    padding: 0.58rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.94rem;
+    background-color: #ffffff;
+    color: var(--color-texto);
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.form-busqueda input:focus {
+    outline: none;
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px rgba(27, 107, 74, 0.14);
+}
+
+.acciones-formulario {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+}
+
+.nota-ayuda {
+    font-size: 0.82rem;
+    color: var(--color-texto-suave);
+}
+
+.barra-busqueda-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.barra-busqueda-panel h2 {
+    margin-bottom: 0;
+}
+
+.form-busqueda {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.form-busqueda input {
+    min-width: 230px;
+}
+
+/* ---------- Tablas ---------- */
+.tabla-responsiva {
+    overflow-x: auto;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.tabla th,
+.tabla td {
+    padding: 0.72rem 0.65rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-borde);
+    vertical-align: middle;
+}
+
+.tabla th {
+    background-color: #f6faf7;
+    color: var(--color-primario-oscuro);
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.tabla tbody tr:hover {
+    background-color: #fafdfb;
+}
+
+/* ---------- Miniaturas y vistas previas de imágenes ---------- */
+.miniatura-socio {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-borde);
+    background-color: #eef5f0;
+}
+
+.avatar-mini {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-borde);
+}
+
+.vista-previa-actual {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--color-texto-suave);
+}
+
+.miniatura-preview {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--color-borde);
+    margin-top: 0.4rem;
+}
+
+.oculto {
+    display: none;
+}
+
+/* ---------- Noticias (tarjetas de portada, listado paginado y detalle) ---------- */
+.grid-noticias {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.tarjeta-noticia {
+    background-color: #ffffff;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    display: flex;
+    flex-direction: column;
+}
+
+.tarjeta-imagen img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background-color: #eaf3ed;
+}
+
+.tarjeta-cuerpo {
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+}
+
+.tarjeta-cuerpo h3 {
+    font-size: 1.08rem;
+    color: var(--color-primario-oscuro);
+}
+
+.tarjeta-cuerpo p {
+    color: var(--color-texto-suave);
+    font-size: 0.92rem;
+    flex: 1;
+}
+
+.fecha-meta {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-secundario);
+}
+
+.lista-noticias-paginada {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.item-noticia-lista {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 1rem;
+    padding: 0.95rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background-color: #fcfefd;
+}
+
+.thumb-noticia {
+    width: 150px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.item-noticia-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: flex-start;
+}
+
+.item-noticia-info h3 {
+    color: var(--color-primario-oscuro);
+    font-size: 1.06rem;
+}
+
+.item-noticia-info p {
+    color: var(--color-texto-suave);
+    font-size: 0.91rem;
+}
+
+.noticia-meta-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.estado-publicacion {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+}
+
+.estado-publicada {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.estado-programada {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.paginacion {
+    display: flex;
+    gap: 0.45rem;
+    justify-content: center;
+    margin-top: 1.35rem;
+    flex-wrap: wrap;
+}
+
+.noticia-detalle {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.noticia-detalle-cabecera h1 {
+    font-size: 1.9rem;
+    color: var(--color-primario-oscuro);
+    margin-top: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.noticia-detalle-imagen img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+}
+
+.noticia-detalle-cuerpo {
+    font-size: 1.03rem;
+    color: var(--color-texto);
+    margin-bottom: 1.5rem;
+}
+
+/* ---------- Testimonios y zona de contacto ---------- */
+.bloque-testimonio-contacto {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.tarjeta-testimonio-destacado,
+.tarjeta-testimonio {
+    background-color: #ffffff;
+    border: 1px solid var(--color-borde);
+    border-left: 4px solid var(--color-primario);
+    border-radius: var(--radio);
+    padding: 1.3rem;
+    box-shadow: var(--sombra);
+}
+
+.testimonio-cita,
+.testimonio-cuerpo {
+    font-style: italic;
+    color: var(--color-texto);
+    margin-bottom: 1rem;
+}
+
+.testimonio-autor {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.testimonio-autor strong {
+    display: block;
+    color: var(--color-primario-oscuro);
+}
+
+.testimonio-autor span {
+    font-size: 0.82rem;
+    color: var(--color-texto-suave);
+}
+
+.lista-testimonios {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.testimonio-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.7rem;
+    flex-wrap: wrap;
+}
+
+.tarjeta-contacto {
+    background-color: #ffffff;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1.35rem;
+    box-shadow: var(--sombra);
+}
+
+.contacto-datos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-bottom: 0.95rem;
+    margin-bottom: 0.95rem;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 0.92rem;
+}
+
+.formulario-contacto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* ---------- Calendario de citas e insignias ---------- */
+.insignia {
+    display: inline-block;
+    background-color: #e8f2ec;
+    color: var(--color-primario-oscuro);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.insignia-hora {
+    display: inline-block;
+    background-color: #e6f0f8;
+    color: var(--color-secundario);
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+.etiqueta-bloqueo {
+    font-size: 0.8rem;
+    color: var(--color-texto-suave);
+    background-color: #f1f5f9;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+}
+
+.bloque-resultados-busqueda {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-borde);
+}
+
+.bloque-resultados-busqueda h3 {
+    font-size: 1rem;
+    color: var(--color-secundario);
+    margin-bottom: 0.75rem;
+}
+
+.calendario-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.calendario-cabecera h2 {
+    margin-bottom: 0.2rem;
+}
+
+.calendario-controles {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Cuadrícula de 7 columnas (de lunes a domingo) para el calendario */
+.calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.45rem;
+}
+
+.cal-dia-semana {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: var(--color-primario-oscuro);
+    padding: 0.45rem;
+    background-color: #eef5f0;
+    border-radius: 6px;
+}
+
+.cal-celda {
+    min-height: 98px;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    padding: 0.45rem;
+    background-color: #ffffff;
+    color: var(--color-texto);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cal-celda:hover:not(.cal-vacia) {
+    border-color: var(--color-primario);
+    background-color: #f7fbf8;
+}
+
+.cal-vacia {
+    background-color: #f8faf9;
+    border-style: dashed;
+}
+
+.cal-con-citas {
+    background-color: #f2faf5;
+    border-color: #a7d7bc;
+}
+
+.cal-hoy {
+    box-shadow: inset 0 0 0 2px var(--color-secundario);
+}
+
+.cal-seleccionado {
+    border-color: var(--color-primario);
+    box-shadow: inset 0 0 0 2px var(--color-primario);
+}
+
+.cal-numero-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.cal-numero {
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.cal-contador {
+    font-size: 0.7rem;
+    font-weight: 700;
+    background-color: var(--color-primario);
+    color: #ffffff;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+}
+
+.cal-resumen-lista {
+    list-style: none;
+    font-size: 0.73rem;
+    color: var(--color-texto-suave);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.cal-resumen-lista li {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-mas {
+    font-weight: 700;
+    color: var(--color-primario-oscuro);
+}
+
+.estado-vacio {
+    padding: 1.1rem;
+    border-radius: 8px;
+    background-color: #f8faf9;
+    color: var(--color-texto-suave);
+    border: 1px dashed var(--color-borde);
+}
+
+.texto-tenue {
+    color: var(--color-texto-suave);
+}
+
+/* ---------- Pie de página ---------- */
+.pie {
+    background-color: #122620;
+    color: #dce8e2;
+    padding: 2rem 0;
+    margin-top: auto;
+}
+
+.pie-contenido {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.pie h3,
+.pie h4 {
+    color: #ffffff;
+    margin-bottom: 0.65rem;
+}
+
+.pie p {
+    font-size: 0.9rem;
+    color: #b7cbc1;
+    margin-bottom: 0.3rem;
+}
+
+.pie-enlaces {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+}
+
+.pie-enlaces a {
+    color: #cfe3d8;
+    font-size: 0.9rem;
+}
+
+.pie-enlaces a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.pie-copy {
+    margin-top: 0.65rem;
+    font-size: 0.82rem;
+    opacity: 0.85;
+}
+
+/* ---------- Media queries para tablet y móvil ---------- */
+@media (max-width: 980px) {
+    .hero,
+    .layout-dos-columnas,
+    .layout-citas-superior,
+    .bloque-testimonio-contacto,
+    .grid-noticias,
+    .pie-contenido {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .fila-campos,
+    .item-noticia-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .thumb-noticia {
+        width: 100%;
+        height: 170px;
+    }
+
+    .calendario-grid {
+        gap: 0.25rem;
+    }
+
+    .cal-celda {
+        min-height: 68px;
+        padding: 0.25rem;
+    }
+
+    .cal-resumen-lista {
+        display: none;
+    }
+}

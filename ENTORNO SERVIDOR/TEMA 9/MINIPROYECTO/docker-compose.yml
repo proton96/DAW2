@@ -1,0 +1,58 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: club_deportivo_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: club_deportivo
+      MYSQL_USER: club_user
+      MYSQL_PASSWORD: club_pass
+      TZ: Europe/Madrid
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/club_deportivo.sql:/docker-entrypoint-initdb.d/01-init.sql:ro,z
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: club_deportivo_web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: club_deportivo
+      DB_USER: club_user
+      DB_PASS: club_pass
+      TZ: Europe/Madrid
+    volumes:
+      - ./imagenes:/var/www/html/imagenes:z
+    depends_on:
+      db:
+        condition: service_healthy
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: club_deportivo_pma
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: club_user
+      PMA_PASSWORD: club_pass
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
