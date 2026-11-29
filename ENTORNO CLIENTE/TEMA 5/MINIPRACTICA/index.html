@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Club Deportivo Horizonte · Proyecto Tema 5 DWEC</title>
+  <style>
+    :root {
+      --fondo: #f3f6f8;
+      --superficie: #ffffff;
+      --texto: #0f172a;
+      --texto-sec: #475569;
+      --primario: #0b5d6b;
+      --primario-osc: #08444f;
+      --borde: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.5;
+    }
+    .cabecera {
+      background: linear-gradient(135deg, #083d47 0%, #0b5d6b 100%);
+      color: #ffffff;
+      padding: 2.5rem 1rem;
+      border-bottom: 4px solid #14b8a6;
+    }
+    .contenedor {
+      width: min(960px, 100% - 2rem);
+      margin-inline: auto;
+    }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+    .subtitulo { margin: 0.5rem 0 0; color: #e2e8f0; max-width: 65ch; }
+    .rejilla {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      padding: 2.25rem 0;
+    }
+    .tarjeta {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .insignia {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primario);
+      background: #e6f3f5;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+    .tarjeta h2 { margin: 0.5rem 0 0.35rem; font-size: 1.3rem; }
+    .tarjeta p { margin: 0; color: var(--texto-sec); }
+    .boton {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primario);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.7rem 1.1rem;
+      border-radius: 8px;
+    }
+    .boton:hover { background: var(--primario-osc); }
+  </style>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor">
+      <h1>Club Deportivo Horizonte · Formularios Fiables</h1>
+      <p class="subtitulo">
+        Proyecto DWEC Unidad Didáctica 5 (2.º DAW). Selecciona la entrega que deseas abrir en el navegador.
+      </p>
+    </div>
+  </header>
+
+  <main class="contenedor rejilla">
+    <article class="tarjeta">
+      <div>
+        <span class="insignia">Entrega 1 · Tema 5A</span>
+        <h2>Parte 1: Formularios, eventos y validación</h2>
+        <p>
+          Cinco formularios independientes con validación combinada HTML + JavaScript, manejo accesible de errores,
+          fechas locales, números exactos y comprobación de archivos JPEG (sin regex ni <code>pattern</code>).
+        </p>
+      </div>
+      <a class="boton" href="./parte1/">Abrir Parte 1</a>
+    </article>
+
+    <article class="tarjeta">
+      <div>
+        <span class="insignia">Entrega 2 · Tema 5B</span>
+        <h2>Parte 2: Expresiones regulares y texto</h2>
+        <p>
+          Ampliación con reglas de formato en socios, códigos de servicio y citas, normalización de espacios,
+          extracción de cifras, separación de etiquetas y comparativa entre JS y <code>pattern</code> nativo.
+        </p>
+      </div>
+      <a class="boton" href="./parte2/">Abrir Parte 2</a>
+    </article>
+  </main>
+</body>
+</html>

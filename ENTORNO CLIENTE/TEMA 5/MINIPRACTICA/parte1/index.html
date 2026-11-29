@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Club Deportivo · Gestión de Formularios (Parte 1 · Tema 5A)</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="js/validacion.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera-interior">
+      <div>
+        <p class="etiqueta-modulo">DWEC · Unidad Didáctica 5 · Parte 1 (Tema 5A)</p>
+        <h1>Club Deportivo Horizonte · Gestión</h1>
+        <p class="subtitulo">
+          Formularios fiables con validación combinada HTML + JavaScript (sin expresiones regulares ni <code>pattern</code>).
+          Todas las operaciones son simuladas en cliente.
+        </p>
+      </div>
+      <nav aria-label="Navegación entre formularios" class="nav-formularios">
+        <a href="#seccion-socios">Socios</a>
+        <a href="#seccion-servicios">Servicios</a>
+        <a href="#seccion-testimonios">Testimonios</a>
+        <a href="#seccion-noticias">Noticias</a>
+        <a href="#seccion-citas">Citas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="contenedor rejilla-principal">
+    <!-- 1. FORMULARIO DE SOCIOS -->
+    <section id="seccion-socios" class="tarjeta-formulario" aria-labelledby="titulo-socios">
+      <div class="cabecera-tarjeta">
+        <span class="insignia">Formulario 1</span>
+        <h2 id="titulo-socios">Alta de socios</h2>
+        <p class="descripcion-tarjeta">Registro simulado de un nuevo socio con datos ficticios.</p>
+      </div>
+
+      <form id="form-socios" novalidate>
+        <div class="grupo-campo">
+          <label for="socio-nombre">Nombre completo *</label>
+          <input
+            type="text"
+            id="socio-nombre"
+            name="nombre"
+            required
+            minlength="4"
+            maxlength="50"
+            autocomplete="name"
+            aria-describedby="ayuda-socio-nombre error-socio-nombre"
+          >
+          <p id="ayuda-socio-nombre" class="ayuda-campo">Entre 4 y 50 caracteres (sin contar espacios exteriores).</p>
+          <p id="error-socio-nombre" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="fila-doble">
+          <div class="grupo-campo">
+            <label for="socio-usuario">Usuario *</label>
+            <input
+              type="text"
+              id="socio-usuario"
+              name="usuario"
+              required
+              minlength="5"
+              maxlength="20"
+              autocomplete="username"
+              aria-describedby="ayuda-socio-usuario error-socio-usuario"
+            >
+            <p id="ayuda-socio-usuario" class="ayuda-campo">Entre 5 y 20 caracteres tras eliminar espacios exteriores.</p>
+            <p id="error-socio-usuario" class="mensaje-error" aria-live="polite"></p>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="socio-correo">Correo electrónico *</label>
+            <input
+              type="email"
+              id="socio-correo"
+              name="correo"
+              required
+              autocomplete="email"
+              aria-describedby="error-socio-correo"
+            >
+            <p id="error-socio-correo" class="mensaje-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="fila-doble">
+          <div class="grupo-campo">
+            <label for="socio-edad">Edad *</label>
+            <input
+              type="number"
+              id="socio-edad"
+              name="edad"
+              required
+              min="18"
+              max="100"
+              step="1"
+              aria-describedby="ayuda-socio-edad error-socio-edad"
+            >
+            <p id="ayuda-socio-edad" class="ayuda-campo">Número entero entre 18 y 100 años.</p>
+            <p id="error-socio-edad" class="mensaje-error" aria-live="polite"></p>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="socio-telefono">Teléfono *</label>
+            <input
+              type="tel"
+              id="socio-telefono"
+              name="telefono"
+              required
+              autocomplete="tel"
+              aria-describedby="error-socio-telefono"
+            >
+            <p id="error-socio-telefono" class="mensaje-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <fieldset class="grupo-fieldset" aria-describedby="error-socio-modalidad">
+          <legend>Modalidad de suscripción *</legend>
+          <div class="opciones-radio">
+            <label class="opcion-inline" for="socio-modalidad-mensual">
+              <input
+                type="radio"
+                id="socio-modalidad-mensual"
+                name="modalidad"
+                value="mensual"
+                required
+                aria-describedby="error-socio-modalidad"
+              >
+              <span>Mensual</span>
+            </label>
+            <label class="opcion-inline" for="socio-modalidad-anual">
+              <input
+                type="radio"
+                id="socio-modalidad-anual"
+                name="modalidad"
+                value="anual"
+                aria-describedby="error-socio-modalidad"
+              >
+              <span>Anual</span>
+            </label>
+          </div>
+          <p id="error-socio-modalidad" class="mensaje-error" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="grupo-fieldset">
+          <legend>Credenciales de acceso</legend>
+          <div class="fila-doble">
+            <div class="grupo-campo">
+              <label for="socio-password">Contraseña *</label>
+              <input
+                type="password"
+                id="socio-password"
+                name="password"
+                required
+                minlength="8"
+                maxlength="16"
+                autocomplete="new-password"
+                aria-describedby="ayuda-socio-password error-socio-password"
+              >
+              <p id="ayuda-socio-password" class="ayuda-campo">Entre 8 y 16 caracteres exactos (sin recortar espacios).</p>
+              <p id="error-socio-password" class="mensaje-error" aria-live="polite"></p>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="socio-confirm-password">Confirmar contraseña *</label>
+              <input
+                type="password"
+                id="socio-confirm-password"
+                name="confirmPassword"
+                required
+                minlength="8"
+                maxlength="16"
+                autocomplete="new-password"
+                aria-describedby="error-socio-confirm-password"
+              >
+              <p id="error-socio-confirm-password" class="mensaje-error" aria-live="polite"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="grupo-campo">
+          <label for="socio-foto">Foto de perfil (JPEG) *</label>
+          <input
+            type="file"
+            id="socio-foto"
+            name="foto"
+            accept="image/jpeg,.jpg,.jpeg"
+            required
+            aria-describedby="ayuda-socio-foto error-socio-foto"
+          >
+          <p id="ayuda-socio-foto" class="ayuda-campo">Archivo MIME <code>image/jpeg</code>, máximo 5.000.000 bytes (inclusive).</p>
+          <p id="error-socio-foto" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="grupo-campo grupo-checkbox">
+          <label class="opcion-inline" for="socio-condiciones">
+            <input
+              type="checkbox"
+              id="socio-condiciones"
+              name="condiciones"
+              required
+              aria-describedby="error-socio-condiciones"
+            >
+            <span>Acepto las condiciones de uso ficticias del club deportivo *</span>
+          </label>
+          <p id="error-socio-condiciones" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="btn-primario">Validar solicitud de socio</button>
+          <button type="reset" class="btn-secundario">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="resumen-socios" class="panel-resumen" aria-live="polite" hidden></div>
+    </section>
+
+    <!-- 2. FORMULARIO DE SERVICIOS -->
+    <section id="seccion-servicios" class="tarjeta-formulario" aria-labelledby="titulo-servicios">
+      <div class="cabecera-tarjeta">
+        <span class="insignia">Formulario 2</span>
+        <h2 id="titulo-servicios">Catálogo de servicios</h2>
+        <p class="descripcion-tarjeta">Validación de texto, múltiplos numéricos y precios decimales.</p>
+      </div>
+
+      <form id="form-servicios" novalidate>
+        <div class="grupo-campo">
+          <label for="servicio-nombre">Nombre del servicio *</label>
+          <input
+            type="text"
+            id="servicio-nombre"
+            name="nombre"
+            required
+            minlength="3"
+            maxlength="50"
+            aria-describedby="ayuda-servicio-nombre error-servicio-nombre"
+          >
+          <p id="ayuda-servicio-nombre" class="ayuda-campo">Entre 3 y 50 caracteres tras eliminar espacios exteriores.</p>
+          <p id="error-servicio-nombre" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="fila-doble">
+          <div class="grupo-campo">
+            <label for="servicio-duracion">Duración (minutos) *</label>
+            <input
+              type="number"
+              id="servicio-duracion"
+              name="duracion"
+              required
+              min="15"
+              step="15"
+              aria-describedby="ayuda-servicio-duracion error-servicio-duracion"
+            >
+            <p id="ayuda-servicio-duracion" class="ayuda-campo">Entero, mínimo 15 y múltiplo de 15.</p>
+            <p id="error-servicio-duracion" class="mensaje-error" aria-live="polite"></p>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="servicio-precio">Precio (€) *</label>
+            <input
+              type="number"
+              id="servicio-precio"
+              name="precio"
+              required
+              min="0"
+              max="9999.99"
+              step="0.01"
+              aria-describedby="ayuda-servicio-precio error-servicio-precio"
+            >
+            <p id="ayuda-servicio-precio" class="ayuda-campo">Entre 0 y 9999,99 con hasta dos decimales.</p>
+            <p id="error-servicio-precio" class="mensaje-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="servicio-categoria">Categoría *</label>
+          <select
+            id="servicio-categoria"
+            name="categoria"
+            required
+            aria-describedby="error-servicio-categoria"
+          >
+            <option value="">Seleccionar categoría</option>
+            <option value="entrenamiento">Entrenamiento personal</option>
+            <option value="natacion">Natación y piscina</option>
+            <option value="fisioterapia">Fisioterapia deportiva</option>
+            <option value="clases_grupales">Clases grupales</option>
+          </select>
+          <p id="error-servicio-categoria" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="btn-primario">Validar servicio</button>
+          <button type="reset" class="btn-secundario">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="resumen-servicios" class="panel-resumen" aria-live="polite" hidden></div>
+    </section>
+
+    <!-- 3. FORMULARIO DE TESTIMONIOS -->
+    <section id="seccion-testimonios" class="tarjeta-formulario" aria-labelledby="titulo-testimonios">
+      <div class="cabecera-tarjeta">
+        <span class="insignia">Formulario 3</span>
+        <h2 id="titulo-testimonios">Testimonios de socios</h2>
+        <p class="descripcion-tarjeta">Incluye contador dinámico en tiempo real y publicación opcional.</p>
+      </div>
+
+      <form id="form-testimonios" novalidate>
+        <div class="grupo-campo">
+          <label for="testimonio-autor">Autor *</label>
+          <input
+            type="text"
+            id="testimonio-autor"
+            name="autor"
+            required
+            minlength="2"
+            maxlength="50"
+            aria-describedby="ayuda-testimonio-autor error-testimonio-autor"
+          >
+          <p id="ayuda-testimonio-autor" class="ayuda-campo">Entre 2 y 50 caracteres tras eliminar espacios exteriores.</p>
+          <p id="error-testimonio-autor" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="testimonio-texto">Testimonio *</label>
+          <textarea
+            id="testimonio-texto"
+            name="testimonio"
+            rows="4"
+            required
+            minlength="10"
+            maxlength="500"
+            aria-describedby="contador-testimonio error-testimonio-texto"
+          ></textarea>
+          <p id="contador-testimonio" class="ayuda-campo contador-caracteres">0 / 500 caracteres (tras trim; mínimo 10)</p>
+          <p id="error-testimonio-texto" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="grupo-campo grupo-checkbox">
+          <label class="opcion-inline" for="testimonio-publicacion">
+            <input
+              type="checkbox"
+              id="testimonio-publicacion"
+              name="publicacion"
+              value="autorizado"
+            >
+            <span>Autorizo su publicación (opcional; si no se marca, queda privado)</span>
+          </label>
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="btn-primario">Validar testimonio</button>
+          <button type="reset" class="btn-secundario">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="resumen-testimonios" class="panel-resumen" aria-live="polite" hidden></div>
+    </section>
+
+    <!-- 4. FORMULARIO DE NOTICIAS -->
+    <section id="seccion-noticias" class="tarjeta-formulario" aria-labelledby="titulo-noticias">
+      <div class="cabecera-tarjeta">
+        <span class="insignia">Formulario 4</span>
+        <h2 id="titulo-noticias">Publicación de noticias</h2>
+        <p class="descripcion-tarjeta">Comprobación de días locales futuros e imagen JPEG.</p>
+      </div>
+
+      <form id="form-noticias" novalidate>
+        <div class="grupo-campo">
+          <label for="noticia-titulo">Título *</label>
+          <input
+            type="text"
+            id="noticia-titulo"
+            name="titulo"
+            required
+            minlength="3"
+            maxlength="100"
+            aria-describedby="ayuda-noticia-titulo error-noticia-titulo"
+          >
+          <p id="ayuda-noticia-titulo" class="ayuda-campo">Entre 3 y 100 caracteres tras trim.</p>
+          <p id="error-noticia-titulo" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="noticia-contenido">Contenido *</label>
+          <textarea
+            id="noticia-contenido"
+            name="contenido"
+            rows="4"
+            required
+            minlength="20"
+            maxlength="2000"
+            aria-describedby="ayuda-noticia-contenido error-noticia-contenido"
+          ></textarea>
+          <p id="ayuda-noticia-contenido" class="ayuda-campo">Entre 20 y 2000 caracteres tras trim.</p>
+          <p id="error-noticia-contenido" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="fila-doble">
+          <div class="grupo-campo">
+            <label for="noticia-fecha">Fecha de publicación *</label>
+            <input
+              type="date"
+              id="noticia-fecha"
+              name="fechaPublicacion"
+              required
+              aria-describedby="ayuda-noticia-fecha error-noticia-fecha"
+            >
+            <p id="ayuda-noticia-fecha" class="ayuda-campo">Debe ser estrictamente posterior al día actual (calendario local).</p>
+            <p id="error-noticia-fecha" class="mensaje-error" aria-live="polite"></p>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="noticia-imagen">Imagen de portada (JPEG) *</label>
+            <input
+              type="file"
+              id="noticia-imagen"
+              name="imagen"
+              accept="image/jpeg,.jpg,.jpeg"
+              required
+              aria-describedby="ayuda-noticia-imagen error-noticia-imagen"
+            >
+            <p id="ayuda-noticia-imagen" class="ayuda-campo">MIME <code>image/jpeg</code>, máximo 5.000.000 bytes.</p>
+            <p id="error-noticia-imagen" class="mensaje-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="btn-primario">Validar noticia</button>
+          <button type="reset" class="btn-secundario">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="resumen-noticias" class="panel-resumen" aria-live="polite" hidden></div>
+    </section>
+
+    <!-- 5. FORMULARIO DE CITAS -->
+    <section id="seccion-citas" class="tarjeta-formulario" aria-labelledby="titulo-citas">
+      <div class="cabecera-tarjeta">
+        <span class="insignia">Formulario 5</span>
+        <h2 id="titulo-citas">Reserva de citas</h2>
+        <p class="descripcion-tarjeta">Listas ficticias de socios y servicios con validación de fecha y hora locales al enviar.</p>
+      </div>
+
+      <form id="form-citas" novalidate>
+        <div class="fila-doble">
+          <div class="grupo-campo">
+            <label for="cita-socio">Socio *</label>
+            <select
+              id="cita-socio"
+              name="socio"
+              required
+              aria-describedby="error-cita-socio"
+            >
+              <option value="">Seleccionar socio</option>
+              <option value="SOC-101">Lucía Navarro (SOC-101)</option>
+              <option value="SOC-102">Mateo Ruiz (SOC-102)</option>
+              <option value="SOC-103">Carla Domínguez (SOC-103)</option>
+              <option value="SOC-104">Sergio Ortega (SOC-104)</option>
+            </select>
+            <p id="error-cita-socio" class="mensaje-error" aria-live="polite"></p>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="cita-servicio">Servicio *</label>
+            <select
+              id="cita-servicio"
+              name="servicio"
+              required
+              aria-describedby="error-cita-servicio"
+            >
+              <option value="">Seleccionar servicio</option>
+              <option value="SRV-01">Entrenamiento funcional (45 min)</option>
+              <option value="SRV-02">Natación técnica (60 min)</option>
+              <option value="SRV-03">Fisioterapia deportiva (30 min)</option>
+              <option value="SRV-04">Valoración física inicial (45 min)</option>
+            </select>
+            <p id="error-cita-servicio" class="mensaje-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="cita-fecha-hora">Fecha y hora de la cita *</label>
+          <input
+            type="datetime-local"
+            id="cita-fecha-hora"
+            name="fechaHora"
+            required
+            aria-describedby="ayuda-cita-fecha-hora error-cita-fecha-hora"
+          >
+          <p id="ayuda-cita-fecha-hora" class="ayuda-campo">El instante elegido debe ser estrictamente posterior al momento actual del envío.</p>
+          <p id="error-cita-fecha-hora" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="grupo-campo grupo-checkbox">
+          <label class="opcion-inline" for="cita-confirmacion">
+            <input
+              type="checkbox"
+              id="cita-confirmacion"
+              name="confirmacion"
+              required
+              aria-describedby="error-cita-confirmacion"
+            >
+            <span>He revisado los datos de la cita *</span>
+          </label>
+          <p id="error-cita-confirmacion" class="mensaje-error" aria-live="polite"></p>
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="btn-primario">Validar cita</button>
+          <button type="reset" class="btn-secundario">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="resumen-citas" class="panel-resumen" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Práctica de cliente · Validación sin envío real ni almacenamiento · Todos los datos son ficticios.</p>
+    </div>
+  </footer>
+</body>
+</html>

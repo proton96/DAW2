@@ -1,0 +1,4 @@
+*.pdf
+*.zip
+.git
+node_modules
