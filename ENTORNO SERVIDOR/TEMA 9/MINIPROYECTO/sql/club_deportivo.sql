@@ -1,7 +1,8 @@
 -- ============================================================================
 -- Script de creación e inicialización de la base de datos: club_deportivo
--- Incluye las tablas del club (socio, servicio, testimonio, noticia, citas)
--- y la tabla usuarios para la gestión de sesiones y control de acceso.
+-- Incluye las tablas del club: socio (con admin id=0), servicio, testimonio,
+-- noticia, citas y producto.
+-- Todas las contraseñas están cifradas con password_hash().
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS club_deportivo
@@ -16,28 +17,23 @@ SET NAMES utf8mb4;
 DROP TABLE IF EXISTS citas;
 DROP TABLE IF EXISTS testimonio;
 DROP TABLE IF EXISTS noticia;
+DROP TABLE IF EXISTS producto;
 DROP TABLE IF EXISTS servicio;
 DROP TABLE IF EXISTS socio;
 DROP TABLE IF EXISTS usuarios;
 
--- Tabla usuarios: credenciales de acceso a la aplicación (admin, socio o normal)
-CREATE TABLE usuarios (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    login VARCHAR(50) NOT NULL UNIQUE,
-    nombre_completo VARCHAR(120) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    tipo ENUM('admin', 'socio', 'normal') NOT NULL DEFAULT 'normal'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Tabla socio: datos personales, credenciales, teléfono y ruta relativa de la foto
+-- Tabla socio: almacena tanto al Administrador (id = 0) como a los socios/clientes (id >= 1)
 CREATE TABLE socio (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    dni VARCHAR(15) NOT NULL DEFAULT '',
     nombre VARCHAR(100) NOT NULL,
-    edad TINYINT UNSIGNED NOT NULL,
+    edad TINYINT UNSIGNED DEFAULT NULL,
     usuario VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    telefono VARCHAR(20) NOT NULL,
-    foto VARCHAR(255) NOT NULL DEFAULT 'imagenes/socios/default.svg'
+    telefono VARCHAR(20) NOT NULL DEFAULT '',
+    email VARCHAR(120) NOT NULL DEFAULT '',
+    direccion VARCHAR(180) NOT NULL DEFAULT '',
+    foto VARCHAR(255) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tabla servicio: catálogo del club (no se pueden borrar servicios desde la web)
@@ -87,27 +83,39 @@ CREATE TABLE citas (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Tabla producto: tienda/catálogo de equipamiento deportivo del club
+CREATE TABLE producto (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(150) NOT NULL,
+    descripcion TEXT NOT NULL,
+    categoria VARCHAR(60) NOT NULL,
+    precio DECIMAL(8,2) NOT NULL,
+    stock INT UNSIGNED NOT NULL DEFAULT 0,
+    imagen VARCHAR(255) NOT NULL DEFAULT 'imagenes/productos/default.svg'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================================
 -- DATOS DE EJEMPLO PARA PROBAR TODA LA APLICACIÓN DESDE EL PRIMER ARRANQUE
 -- ============================================================================
 
--- Usuarios de acceso con contraseñas cifradas mediante password_hash():
--- - Único usuario admin (creado manualmente en BD/phpMyAdmin): login "admin" / clave "admin"
--- - Usuario socio de prueba: login "socio1" / clave "1234"
--- - Usuario normal de prueba: login "normal1" / clave "1234"
-INSERT INTO usuarios (login, nombre_completo, password, tipo) VALUES
-('admin', 'Administrador del Club', '$2y$12$IAEFGbktbzDTKxPrgw77D.xGNEdcUDlN.mYBz8mE1ANqZCHMH.KnC', 'admin'),
-('socio1', 'Laura Martínez Gómez', '$2y$12$YWGI.OqnK0UuIziNe7GfmOtkQz.7OGtp7hX2IUqT80vqN2Pi6Cbrq', 'socio'),
-('normal1', 'Pedro Sánchez Romero', '$2y$12$YWGI.OqnK0UuIziNe7GfmOtkQz.7OGtp7hX2IUqT80vqN2Pi6Cbrq', 'normal');
+-- Activo NO_AUTO_VALUE_ON_ZERO para poder insertar exactamente el id = 0 para el Administrador
+SET @old_sql_mode = @@SESSION.sql_mode;
+SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
 
--- 6 socios de prueba (la contraseña cifrada de ejemplo es "club1234")
-INSERT INTO socio (nombre, edad, usuario, password, telefono, foto) VALUES
-('Laura Martínez Gómez', 28, 'laura.m', '$2y$12$Itu8F0QWgnE22fUFDA3x6ORiQqqO0/zBNYyGk7iILK8KI52R1mAYC', '612345678', 'imagenes/socios/socio1.svg'),
-('Carlos Ruiz Navarro', 35, 'carlos.r', '$2y$12$Itu8F0QWgnE22fUFDA3x6ORiQqqO0/zBNYyGk7iILK8KI52R1mAYC', '623456789', 'imagenes/socios/socio2.svg'),
-('Elena Torres Vidal', 42, 'elena.t', '$2y$12$Itu8F0QWgnE22fUFDA3x6ORiQqqO0/zBNYyGk7iILK8KI52R1mAYC', '634567890', 'imagenes/socios/socio3.svg'),
-('Javier Morales Díaz', 31, 'javier.m', '$2y$12$Itu8F0QWgnE22fUFDA3x6ORiQqqO0/zBNYyGk7iILK8KI52R1mAYC', '645678901', 'imagenes/socios/socio4.svg'),
-('Sofía Herrera López', 24, 'sofia.h', '$2y$12$Itu8F0QWgnE22fUFDA3x6ORiQqqO0/zBNYyGk7iILK8KI52R1mAYC', '656789012', 'imagenes/socios/socio5.svg'),
-('Miguel Ángel Castro', 49, 'miguel.c', '$2y$12$Itu8F0QWgnE22fUFDA3x6ORiQqqO0/zBNYyGk7iILK8KI52R1mAYC', '667890123', 'imagenes/socios/socio6.svg');
+-- Administrador: id = 0, nombre = 'Administrador', usuario = 'admin', password = 'admin' (cifrada), resto vacío
+INSERT INTO socio (id, dni, nombre, edad, usuario, password, telefono, email, direccion, foto) VALUES
+(0, '', 'Administrador', NULL, 'admin', '$2y$12$RPDh9iNVgKgYXDgx9zeDjuKMKUWY16qzZkgWS3M9fCZoYH2QO.AYy', '', '', '', '');
+
+SET SESSION sql_mode = @old_sql_mode;
+
+-- 6 socios/clientes de prueba (la contraseña cifrada de ejemplo es "club1234")
+INSERT INTO socio (id, dni, nombre, edad, usuario, password, telefono, email, direccion, foto) VALUES
+(1, '28451234A', 'Laura Martínez Gómez', 28, 'laura.m', '$2y$12$AZeNKySCha7o5almIIN3X.NpwyMP1HOtHK2jGDD7YpBViCT/B6Mu2', '612345678', 'laura.martinez@correo.es', 'C/ Betis, 14 · Sevilla', 'imagenes/socios/socio1.svg'),
+(2, '29562345B', 'Carlos Ruiz Navarro', 35, 'carlos.r', '$2y$12$AZeNKySCha7o5almIIN3X.NpwyMP1HOtHK2jGDD7YpBViCT/B6Mu2', '623456789', 'carlos.ruiz@correo.es', 'Avda. de la Palmera, 28 · Sevilla', 'imagenes/socios/socio2.svg'),
+(3, '30673456C', 'Elena Torres Vidal', 42, 'elena.t', '$2y$12$AZeNKySCha7o5almIIN3X.NpwyMP1HOtHK2jGDD7YpBViCT/B6Mu2', '634567890', 'elena.torres@correo.es', 'C/ San Jacinto, 52 · Sevilla', 'imagenes/socios/socio3.svg'),
+(4, '31784567D', 'Javier Morales Díaz', 31, 'javier.m', '$2y$12$AZeNKySCha7o5almIIN3X.NpwyMP1HOtHK2jGDD7YpBViCT/B6Mu2', '645678901', 'javier.morales@correo.es', 'Avda. Eduardo Dato, 19 · Sevilla', 'imagenes/socios/socio4.svg'),
+(5, '32895678E', 'Sofía Herrera López', 24, 'sofia.h', '$2y$12$AZeNKySCha7o5almIIN3X.NpwyMP1HOtHK2jGDD7YpBViCT/B6Mu2', '656789012', 'sofia.herrera@correo.es', 'C/ Asunción, 33 · Sevilla', 'imagenes/socios/socio5.svg'),
+(6, '33906789F', 'Miguel Ángel Castro', 49, 'miguel.c', '$2y$12$AZeNKySCha7o5almIIN3X.NpwyMP1HOtHK2jGDD7YpBViCT/B6Mu2', '667890123', 'miguel.castro@correo.es', 'Avda. República Argentina, 7 · Sevilla', 'imagenes/socios/socio6.svg');
 
 -- 6 servicios iniciales del club
 INSERT INTO servicio (descripcion, duracion, precio) VALUES
@@ -153,7 +161,6 @@ INSERT INTO noticia (titulo, contenido, imagen, fecha_publicacion) VALUES
  'imagenes/noticias/noticia6.svg', DATE_ADD(CURDATE(), INTERVAL 10 DAY));
 
 -- Citas usando fechas relativas (pasadas, de hoy y futuras) para poder probar todas las reglas
--- Además, los socios 2 y 6 coinciden mañana a las 10:00 para demostrar que distintos socios sí pueden coincidir
 INSERT INTO citas (socio, servicio, fecha, hora) VALUES
 (1, 1, DATE_SUB(CURDATE(), INTERVAL 10 DAY), '09:30:00'),
 (2, 3, DATE_SUB(CURDATE(), INTERVAL 6 DAY), '11:00:00'),
@@ -164,5 +171,32 @@ INSERT INTO citas (socio, servicio, fecha, hora) VALUES
 (2, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '10:00:00'),
 (6, 2, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '10:00:00'),
 (3, 3, DATE_ADD(CURDATE(), INTERVAL 2 DAY), '12:00:00'),
+(1, 2, DATE_ADD(CURDATE(), INTERVAL 4 DAY), '18:00:00'),
 (4, 5, DATE_ADD(CURDATE(), INTERVAL 5 DAY), '19:30:00'),
 (5, 6, DATE_ADD(CURDATE(), INTERVAL 8 DAY), '16:00:00');
+
+-- 6 productos deportivos iniciales del club
+INSERT INTO producto (nombre, descripcion, categoria, precio, stock, imagen) VALUES
+('Pala de Pádel Atlántida Pro Carbon',
+ 'Pala de carbono 3K con núcleo EVA Soft de balance medio, ideal para combinar control y potencia en pista cubierta.',
+ 'Pádel', 129.90, 12, 'imagenes/productos/producto1.svg'),
+
+('Gafas de Natación Hidrodinámicas UV',
+ 'Lentes antivaho con protección solar UV400, puente nasal intercambiable y ajuste ergonómico de silicona.',
+ 'Natación', 24.50, 30, 'imagenes/productos/producto2.svg'),
+
+('Esterilla Pilates Antideslizante 8mm',
+ 'Esterilla de alta densidad ecológica con correa de transporte, perfecta para sesiones de Pilates, yoga y movilidad.',
+ 'Fitness', 32.00, 18, 'imagenes/productos/producto3.svg'),
+
+('Camiseta Técnica Oficial del Club',
+ 'Tejido microperforado ultratranspirable de secado rápido con el escudo oficial del Club Deportivo Atlántida.',
+ 'Textil', 28.00, 45, 'imagenes/productos/producto4.svg'),
+
+('Mochila Deportiva Paletero 40L',
+ 'Compartimento térmico para pala, bolsillo ventilado independiente para calzado y múltiples organizadores.',
+ 'Accesorios', 54.95, 9, 'imagenes/productos/producto5.svg'),
+
+('Rodillo Foam Roller Recuperación Muscular',
+ 'Rodillo de espuma de alta firmeza con superficie texturizada para liberación miofascial y prevención de lesiones.',
+ 'Fisioterapia', 19.90, 22, 'imagenes/productos/producto6.svg');

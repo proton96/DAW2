@@ -1,12 +1,12 @@
 <?php
 /*
  * Archivo central de funciones del proyecto.
- * Aquí tengo todo lo reutilizable: utilidades para fechas/textos, sesiones y control de acceso,
- * la subida de imágenes, las funciones que pintan la cabecera y el pie de página
+ * Contiene utilidades de formato/validación, gestión de sesiones y autorización por roles
+ * (anónimo, administrador id=0 y socio id>0), subida de imágenes, cabecera/pie dinámicos
  * y todas las consultas preparadas a la base de datos.
  */
 
-// Arranca la sesión PHP solo si no estaba iniciada todavía
+// Arranca la sesión PHP solo si todavía no está activa
 function iniciarSesion(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -14,14 +14,14 @@ function iniciarSesion(): void
     }
 }
 
-// Guarda un mensaje temporal en sesión para mostrarlo tras una redirección
+// Guarda un mensaje flash en sesión para mostrarlo tras una redirección
 function establecerFlash(string $tipo, string $mensaje): void
 {
     iniciarSesion();
     $_SESSION['flash_' . $tipo] = $mensaje;
 }
 
-// Recupera y borra un mensaje temporal guardado en sesión
+// Recupera y elimina un mensaje flash de la sesión
 function obtenerFlash(string $tipo): ?string
 {
     iniciarSesion();
@@ -34,7 +34,7 @@ function obtenerFlash(string $tipo): ?string
     return $mensaje;
 }
 
-// Devuelve los datos del usuario autenticado o null si es anónimo
+// Devuelve los datos del usuario conectado o null si es anónimo
 function usuarioActual(): ?array
 {
     iniciarSesion();
@@ -44,54 +44,78 @@ function usuarioActual(): ?array
     return $_SESSION['usuario'];
 }
 
-// Indica si hay una sesión de usuario iniciada
 function estaAutenticado(): bool
 {
     return usuarioActual() !== null;
 }
 
-// Comprueba si el usuario autenticado tiene alguno de los tipos indicados
-function esTipoUsuario(string ...$tipos): bool
+// El administrador tiene exactamente id = 0 y rol = 'admin'
+function esAdmin(): bool
 {
     $usuario = usuarioActual();
-    if (!$usuario) {
-        return false;
-    }
-    return in_array($usuario['tipo'] ?? '', $tipos, true);
+    return $usuario !== null && (int) ($usuario['id'] ?? -1) === 0 && ($usuario['rol'] ?? '') === 'admin';
 }
 
-// Comprueba si el usuario actual puede acceder a la sección de Servicios (admin o socio, nunca normal)
-function puedeAccederAServicios(): bool
+// Un socio/cliente tiene id > 0 y rol = 'socio'
+function esSocio(): bool
 {
-    return esTipoUsuario('admin', 'socio');
+    $usuario = usuarioActual();
+    return $usuario !== null && (int) ($usuario['id'] ?? 0) > 0 && ($usuario['rol'] ?? '') === 'socio';
 }
 
-// Protege una sección: obliga a iniciar sesión y comprueba si el tipo de usuario tiene permiso
-function requerirAutenticacion(string $prefijoRuta = '../', array $tiposPermitidos = ['admin', 'socio', 'normal']): void
+// Exige estar autenticado (admin o socio); si es anónimo redirige a Acceder
+function requerirAutenticacion(string $prefijoRuta = '../'): void
 {
     iniciarSesion();
-    $usuario = usuarioActual();
-
-    if (!$usuario) {
+    if (!estaAutenticado()) {
         establecerFlash('error', 'Debes iniciar sesión para acceder a esa sección.');
-        header('Location: ' . $prefijoRuta . 'php/login.php');
+        header('Location: ' . $prefijoRuta . 'php/acceder.php');
         exit;
     }
+}
 
-    if (!in_array($usuario['tipo'], $tiposPermitidos, true)) {
-        establecerFlash('error', 'Tu tipo de usuario (' . $usuario['tipo'] . ') no tiene permiso para acceder a esa sección.');
+// Exige ser Administrador; bloquea a anónimos y socios
+function requerirAdmin(string $prefijoRuta = '../'): void
+{
+    requerirAutenticacion($prefijoRuta);
+    if (!esAdmin()) {
+        establecerFlash('error', 'Acceso restringido: esta sección es exclusiva para el Administrador.');
         header('Location: ' . $prefijoRuta . 'index.php');
         exit;
     }
 }
 
-// Limpia cualquier dato antes de pintarlo en HTML para evitar problemas con comillas o etiquetas
+// Exige ser Socio/Cliente; bloquea a anónimos y al Administrador
+function requerirSocio(string $prefijoRuta = '../'): void
+{
+    requerirAutenticacion($prefijoRuta);
+    if (!esSocio()) {
+        establecerFlash('error', 'El Administrador no puede consultar ni modificar su información de usuario.');
+        header('Location: ' . $prefijoRuta . 'index.php');
+        exit;
+    }
+}
+
+// Limpia cualquier dato antes de pintarlo en HTML para evitar XSS
 function e($valor): string
 {
     return htmlspecialchars((string) $valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-// Recorta el texto de las noticias en portada y en el listado para que no salga el artículo entero
+// Valida estrictamente una fecha AAAA-MM-DD (evita fechas imposibles como 2026-02-31)
+function esFechaValida(string $fecha): bool
+{
+    $dt = DateTime::createFromFormat('Y-m-d', $fecha);
+    return $dt !== false && $dt->format('Y-m-d') === $fecha;
+}
+
+// Valida estrictamente una hora HH:MM o HH:MM:SS
+function esHoraValida(string $hora): bool
+{
+    return preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $hora) === 1;
+}
+
+// Recorta el texto de las noticias en portada y en el listado
 function resumirTexto(string $texto, int $limite = 140): string
 {
     $textoLimpio = trim($texto);
@@ -99,7 +123,6 @@ function resumirTexto(string $texto, int $limite = 140): string
         return $textoLimpio;
     }
 
-    // Corto al límite indicado y busco el último espacio para no partir una palabra por la mitad
     $recorte = mb_substr($textoLimpio, 0, $limite, 'UTF-8');
     $ultimoEspacio = mb_strrpos($recorte, ' ', 0, 'UTF-8');
     if ($ultimoEspacio !== false && $ultimoEspacio > (int) ($limite * 0.6)) {
@@ -109,14 +132,14 @@ function resumirTexto(string $texto, int $limite = 140): string
     return $recorte . '...';
 }
 
-// Pasa las fechas de MySQL (AAAA-MM-DD) al formato normal español (DD/MM/AAAA)
+// Pasa las fechas de MySQL (AAAA-MM-DD) al formato español (DD/MM/AAAA)
 function formatearFecha(string $fecha): string
 {
     $dt = DateTime::createFromFormat('Y-m-d', $fecha);
     return $dt ? $dt->format('d/m/Y') : $fecha;
 }
 
-// Quita los segundos de la hora (HH:MM:SS -> HH:MM) para que quede más limpio en pantalla
+// Quita los segundos de la hora (HH:MM:SS -> HH:MM)
 function formatearHora(string $hora): string
 {
     return substr($hora, 0, 5);
@@ -134,9 +157,7 @@ function nombreMes(int $mes): string
 }
 
 /*
- * Gestiona la subida de fotos de socios y noticias.
- * Uso siempre rutas relativas ($prefijoRuta) porque el enunciado prohíbe las rutas absolutas.
- * Si el usuario no sube ninguna imagen nueva, mantengo la que tenía o pongo una por defecto.
+ * Gestiona la subida de fotos de socios, noticias y productos usando rutas relativas.
  */
 function procesarSubidaImagen(
     array $archivo,
@@ -147,7 +168,6 @@ function procesarSubidaImagen(
 ): string {
     $rutaPorDefecto = "imagenes/{$subcarpeta}/default.svg";
 
-    // Si no han seleccionado ningún archivo, no es error: devolvemos la foto actual o la de defecto
     if (!isset($archivo['error']) || $archivo['error'] === UPLOAD_ERR_NO_FILE) {
         return $rutaActual ?: $rutaPorDefecto;
     }
@@ -157,7 +177,6 @@ function procesarSubidaImagen(
         return $rutaActual ?: $rutaPorDefecto;
     }
 
-    // Limito el tamaño a 5 MB para evitar archivos demasiado pesados
     if ($archivo['size'] > 5 * 1024 * 1024) {
         $error = 'La imagen supera el tamaño máximo permitido (5 MB).';
         return $rutaActual ?: $rutaPorDefecto;
@@ -171,7 +190,6 @@ function procesarSubidaImagen(
         'image/svg+xml' => 'svg',
     ];
 
-    // Compruebo el tipo MIME real del archivo en vez de fiarme solo de la extensión del nombre
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = $finfo ? finfo_file($finfo, $archivo['tmp_name']) : '';
     if ($finfo) {
@@ -183,7 +201,6 @@ function procesarSubidaImagen(
         return $rutaActual ?: $rutaPorDefecto;
     }
 
-    // Genero un nombre único con fecha y unos bytes aleatorios para no pisar fotos anteriores
     $extension = $extensionesPermitidas[$mime];
     $nombreUnico = $subcarpeta . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
     $rutaRelativaBD = "imagenes/{$subcarpeta}/{$nombreUnico}";
@@ -199,11 +216,10 @@ function procesarSubidaImagen(
         return $rutaActual ?: $rutaPorDefecto;
     }
 
-    // En la base de datos guardo la ruta relativa desde la raíz (ej: imagenes/socios/archivo.jpg)
     return $rutaRelativaBD;
 }
 
-// Pinta los avisos verdes de confirmación o rojos de error arriba de cada sección
+// Pinta los avisos de confirmación o error
 function renderAlertas(?string $exito = null, ?string $error = null): void
 {
     if ($exito) {
@@ -215,9 +231,10 @@ function renderAlertas(?string $exito = null, ?string $error = null): void
 }
 
 /*
- * Pinta la cabecera, el menú de navegación y abre el <main>.
- * Uso $prefijoRuta ('' desde index.php y '../' desde php/*.php) para que todas las rutas
- * de enlaces, CSS e imágenes sean relativas y funcionen desde cualquier carpeta.
+ * Pinta la cabecera y el menú dinámico adaptado al rol conectado:
+ * - Anónimo: Inicio, Servicios, Testimonios y botón Acceder.
+ * - Administrador: Inicio, Socios, Servicios, Testimonios, Noticias, Citas, Productos y "Cerrar sesión de Administrador".
+ * - Socio/Cliente: Inicio, Servicios, Testimonios, Noticias, Productos, Mis citas, Mis datos personales y "Cerrar sesión de XXX".
  */
 function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRuta = ''): void
 {
@@ -225,26 +242,31 @@ function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRu
     $usuario = usuarioActual();
 
     if (!$usuario) {
-        // Sin sesión iniciada: portada, registro en Usuarios y acceso a Login
         $enlaces = [
-            'inicio'   => ['texto' => 'Inicio',   'href' => $prefijoRuta . 'index.php'],
-            'usuarios' => ['texto' => 'Usuarios', 'href' => $prefijoRuta . 'php/usuarios.php'],
+            'inicio'      => ['texto' => 'Inicio',      'href' => $prefijoRuta . 'index.php'],
+            'servicios'   => ['texto' => 'Servicios',   'href' => $prefijoRuta . 'php/servicios.php'],
+            'testimonios' => ['texto' => 'Testimonios', 'href' => $prefijoRuta . 'php/testimonios.php'],
+        ];
+    } elseif (esAdmin()) {
+        $enlaces = [
+            'inicio'      => ['texto' => 'Inicio',      'href' => $prefijoRuta . 'index.php'],
+            'socios'      => ['texto' => 'Socios',      'href' => $prefijoRuta . 'php/socios.php'],
+            'servicios'   => ['texto' => 'Servicios',   'href' => $prefijoRuta . 'php/servicios.php'],
+            'testimonios' => ['texto' => 'Testimonios', 'href' => $prefijoRuta . 'php/testimonios.php'],
+            'noticias'    => ['texto' => 'Noticias',    'href' => $prefijoRuta . 'php/noticias.php'],
+            'citas'       => ['texto' => 'Citas',       'href' => $prefijoRuta . 'php/citas.php'],
+            'productos'   => ['texto' => 'Productos',   'href' => $prefijoRuta . 'php/productos.php'],
         ];
     } else {
         $enlaces = [
-            'inicio' => ['texto' => 'Inicio', 'href' => $prefijoRuta . 'index.php'],
-            'socios' => ['texto' => 'Socios', 'href' => $prefijoRuta . 'php/socios.php'],
+            'inicio'      => ['texto' => 'Inicio',               'href' => $prefijoRuta . 'index.php'],
+            'servicios'   => ['texto' => 'Servicios',            'href' => $prefijoRuta . 'php/servicios.php'],
+            'testimonios' => ['texto' => 'Testimonios',          'href' => $prefijoRuta . 'php/testimonios.php'],
+            'noticias'    => ['texto' => 'Noticias',             'href' => $prefijoRuta . 'php/noticias.php'],
+            'productos'   => ['texto' => 'Productos',            'href' => $prefijoRuta . 'php/productos.php'],
+            'citas'       => ['texto' => 'Mis citas',            'href' => $prefijoRuta . 'php/citas.php'],
+            'mis_datos'   => ['texto' => 'Mis datos personales', 'href' => $prefijoRuta . 'php/mis_datos.php'],
         ];
-
-        // El usuario normal puede entrar en todas las secciones excepto Servicios; admin y socio sí pueden
-        if (puedeAccederAServicios()) {
-            $enlaces['servicios'] = ['texto' => 'Servicios', 'href' => $prefijoRuta . 'php/servicios.php'];
-        }
-
-        $enlaces['testimonios'] = ['texto' => 'Testimonios', 'href' => $prefijoRuta . 'php/testimonios.php'];
-        $enlaces['noticias']    = ['texto' => 'Noticias',    'href' => $prefijoRuta . 'php/noticias.php'];
-        $enlaces['citas']       = ['texto' => 'Citas',       'href' => $prefijoRuta . 'php/citas.php'];
-        $enlaces['usuarios']    = ['texto' => 'Usuarios',    'href' => $prefijoRuta . 'php/usuarios.php'];
     }
     ?>
 <!DOCTYPE html>
@@ -274,20 +296,23 @@ function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRu
                             </a>
                         </li>
                     <?php endforeach; ?>
-                    <?php if ($usuario): ?>
+                    <?php if (!$usuario): ?>
+                        <li>
+                            <a href="<?= e($prefijoRuta . 'php/acceder.php') ?>"
+                               class="btn-nav-sesion <?= $seccionActiva === 'acceder' ? 'activo' : '' ?>">
+                                Acceder
+                            </a>
+                        </li>
+                    <?php elseif (esAdmin()): ?>
                         <li class="menu-usuario-estado">
-                            <span class="badge-usuario-nav" title="Sesión activa">
-                                <?= e($usuario['login']) ?> (<?= e($usuario['tipo']) ?>)
-                            </span>
                             <a href="<?= e($prefijoRuta . 'php/logout.php') ?>" class="btn-nav-sesion btn-nav-salir">
-                                Cerrar sesión
+                                Cerrar sesión de Administrador
                             </a>
                         </li>
                     <?php else: ?>
-                        <li>
-                            <a href="<?= e($prefijoRuta . 'php/login.php') ?>"
-                               class="btn-nav-sesion <?= $seccionActiva === 'login' ? 'activo' : '' ?>">
-                                Iniciar sesión
+                        <li class="menu-usuario-estado">
+                            <a href="<?= e($prefijoRuta . 'php/logout.php') ?>" class="btn-nav-sesion btn-nav-salir">
+                                Cerrar sesión de <?= e($usuario['nombre']) ?>
                             </a>
                         </li>
                     <?php endif; ?>
@@ -300,7 +325,7 @@ function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRu
     <?php
 }
 
-// Cierra el <main>, pinta el footer común de toda la web y carga el JavaScript
+// Cierra el <main>, pinta el footer común adaptado al rol y carga el JavaScript
 function renderPie(string $prefijoRuta = ''): void
 {
     $usuario = usuarioActual();
@@ -311,25 +336,28 @@ function renderPie(string $prefijoRuta = ''): void
         <div class="contenedor pie-contenido">
             <div class="pie-col">
                 <h3>Club Deportivo Atlántida</h3>
-                <p>Instalaciones deportivas, entrenamiento personalizado, pádel, natación y fisioterapia en un solo espacio.</p>
+                <p>Instalaciones deportivas, entrenamiento personalizado, pádel, natación, fisioterapia y tienda deportiva.</p>
             </div>
             <div class="pie-col">
                 <h4>Secciones</h4>
                 <ul class="pie-enlaces">
                     <li><a href="<?= e($prefijoRuta . 'index.php') ?>">Inicio</a></li>
-                    <?php if ($usuario): ?>
+                    <li><a href="<?= e($prefijoRuta . 'php/servicios.php') ?>">Servicios</a></li>
+                    <li><a href="<?= e($prefijoRuta . 'php/testimonios.php') ?>">Testimonios</a></li>
+                    <?php if (!$usuario): ?>
+                        <li><a href="<?= e($prefijoRuta . 'php/acceder.php') ?>">Acceder</a></li>
+                    <?php elseif (esAdmin()): ?>
                         <li><a href="<?= e($prefijoRuta . 'php/socios.php') ?>">Socios</a></li>
-                        <?php if (puedeAccederAServicios()): ?>
-                            <li><a href="<?= e($prefijoRuta . 'php/servicios.php') ?>">Servicios</a></li>
-                        <?php endif; ?>
-                        <li><a href="<?= e($prefijoRuta . 'php/testimonios.php') ?>">Testimonios</a></li>
                         <li><a href="<?= e($prefijoRuta . 'php/noticias.php') ?>">Noticias</a></li>
                         <li><a href="<?= e($prefijoRuta . 'php/citas.php') ?>">Citas</a></li>
-                        <li><a href="<?= e($prefijoRuta . 'php/usuarios.php') ?>">Usuarios</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/productos.php') ?>">Productos</a></li>
                         <li><a href="<?= e($prefijoRuta . 'php/logout.php') ?>">Cerrar sesión</a></li>
                     <?php else: ?>
-                        <li><a href="<?= e($prefijoRuta . 'php/usuarios.php') ?>">Usuarios (Registro)</a></li>
-                        <li><a href="<?= e($prefijoRuta . 'php/login.php') ?>">Iniciar sesión</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/noticias.php') ?>">Noticias</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/productos.php') ?>">Productos</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/citas.php') ?>">Mis citas</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/mis_datos.php') ?>">Mis datos personales</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/logout.php') ?>">Cerrar sesión</a></li>
                     <?php endif; ?>
                 </ul>
             </div>
@@ -352,6 +380,19 @@ function renderPie(string $prefijoRuta = ''): void
    CONSULTAS A LA BASE DE DATOS (TODAS CON CONSULTAS PREPARADAS)
    ========================================================================== */
 
+// Busca cualquier cuenta por nombre de usuario (incluye al Administrador id=0 para login)
+function obtenerCuentaPorUsuario(PDO $pdo, string $usuario): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, dni, nombre, edad, usuario, password, telefono, email, direccion, foto
+         FROM socio
+         WHERE usuario = :usuario'
+    );
+    $stmt->execute([':usuario' => $usuario]);
+    $cuenta = $stmt->fetch();
+    return $cuenta ?: null;
+}
+
 // Saca únicamente las 3 últimas noticias cuya fecha de publicación ya haya llegado (<= hoy)
 function obtenerUltimasNoticiasPublicadas(PDO $pdo): array
 {
@@ -366,7 +407,7 @@ function obtenerUltimasNoticiasPublicadas(PDO $pdo): array
     return $stmt->fetchAll();
 }
 
-// Saca un testimonio al azar, pero evitando repetir el mismo ID que salió la vez anterior en sesión
+// Saca un testimonio al azar evitando repetir el último ID mostrado en sesión
 function obtenerTestimonioAleatorio(PDO $pdo, ?int $ultimoId = null): ?array
 {
     if ($ultimoId !== null) {
@@ -385,7 +426,6 @@ function obtenerTestimonioAleatorio(PDO $pdo, ?int $ultimoId = null): ?array
         }
     }
 
-    // Plan B por si solo hubiera un testimonio guardado en toda la tabla
     $stmt = $pdo->prepare(
         'SELECT t.id, t.contenido, t.fecha, s.nombre AS autor_nombre, s.foto AS autor_foto
          FROM testimonio t
@@ -398,48 +438,55 @@ function obtenerTestimonioAleatorio(PDO $pdo, ?int $ultimoId = null): ?array
     return $resultado ?: null;
 }
 
-// Lista todos los socios o filtra por nombre o teléfono cuando se usa el buscador
+// Lista socios reales (siempre excluye al Administrador id = 0) y filtra por nombre, teléfono o DNI
 function obtenerSocios(PDO $pdo, string $busqueda = ''): array
 {
     $busqueda = trim($busqueda);
     if ($busqueda !== '') {
         $patron = '%' . $busqueda . '%';
         $stmt = $pdo->prepare(
-            'SELECT id, nombre, edad, usuario, telefono, foto
+            'SELECT id, dni, nombre, edad, usuario, telefono, email, direccion, foto
              FROM socio
-             WHERE nombre LIKE :patron_nombre OR telefono LIKE :patron_telefono
+             WHERE id <> 0
+               AND (nombre LIKE :patron_nombre OR telefono LIKE :patron_telefono OR dni LIKE :patron_dni)
              ORDER BY id DESC'
         );
         $stmt->execute([
             ':patron_nombre'   => $patron,
             ':patron_telefono' => $patron,
+            ':patron_dni'      => $patron,
         ]);
         return $stmt->fetchAll();
     }
 
     $stmt = $pdo->prepare(
-        'SELECT id, nombre, edad, usuario, telefono, foto
+        'SELECT id, dni, nombre, edad, usuario, telefono, email, direccion, foto
          FROM socio
+         WHERE id <> 0
          ORDER BY id DESC'
     );
     $stmt->execute();
     return $stmt->fetchAll();
 }
 
-// Busca un socio concreto por su ID (lo uso para cargar el formulario de edición o validar FK)
+// Busca un socio concreto por ID (excluye siempre id = 0 para que el admin no pueda verse ni editarse)
 function obtenerSocioPorId(PDO $pdo, int $id): ?array
 {
+    if ($id <= 0) {
+        return null;
+    }
+
     $stmt = $pdo->prepare(
-        'SELECT id, nombre, edad, usuario, telefono, foto
+        'SELECT id, dni, nombre, edad, usuario, telefono, email, direccion, foto
          FROM socio
-         WHERE id = :id'
+         WHERE id = :id AND id <> 0'
     );
     $stmt->execute([':id' => $id]);
     $socio = $stmt->fetch();
     return $socio ?: null;
 }
 
-// Lista los servicios ordenados alfabéticamente; si hay búsqueda, filtra solo por descripción/nombre
+// Lista los servicios ordenados alfabéticamente; si hay búsqueda, filtra solo por descripción
 function obtenerServicios(PDO $pdo, string $busqueda = ''): array
 {
     $busqueda = trim($busqueda);
@@ -489,7 +536,7 @@ function obtenerTestimonios(PDO $pdo): array
     return $stmt->fetchAll();
 }
 
-// Cuenta cuántas noticias hay en total para saber cuántas páginas salen (de 4 en 4)
+// Cuenta cuántas noticias hay en total
 function contarNoticias(PDO $pdo): int
 {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM noticia');
@@ -497,7 +544,7 @@ function contarNoticias(PDO $pdo): int
     return (int) $stmt->fetchColumn();
 }
 
-// Devuelve un bloque de noticias para la página actual usando LIMIT y OFFSET como enteros
+// Devuelve un bloque de noticias paginadas
 function obtenerNoticiasPaginadas(PDO $pdo, int $limite, int $desplazamiento): array
 {
     $stmt = $pdo->prepare(
@@ -512,7 +559,7 @@ function obtenerNoticiasPaginadas(PDO $pdo, int $limite, int $desplazamiento): a
     return $stmt->fetchAll();
 }
 
-// Obtiene una noticia entera por ID para la página de detalle
+// Obtiene una noticia entera por ID
 function obtenerNoticiaPorId(PDO $pdo, int $id): ?array
 {
     $stmt = $pdo->prepare(
@@ -525,31 +572,38 @@ function obtenerNoticiaPorId(PDO $pdo, int $id): ?array
     return $noticia ?: null;
 }
 
-// Saca todas las citas comprendidas entre el día 1 y el último día del mes pedido
-function obtenerCitasDelMes(PDO $pdo, int $anio, int $mes): array
+// Saca las citas de un mes (todas para el admin, o filtradas a un socio concreto en "Mis citas")
+function obtenerCitasDelMes(PDO $pdo, int $anio, int $mes, ?int $soloSocioId = null): array
 {
     $inicioMes = sprintf('%04d-%02d-01', $anio, $mes);
     $finMes = (new DateTime($inicioMes))->format('Y-m-t');
 
-    $stmt = $pdo->prepare(
-        'SELECT c.socio, c.servicio, c.fecha, c.hora,
-                s.nombre AS socio_nombre, s.telefono AS socio_telefono,
-                sv.descripcion AS servicio_nombre, sv.duracion, sv.precio
-         FROM citas c
-         INNER JOIN socio s ON c.socio = s.id
-         INNER JOIN servicio sv ON c.servicio = sv.id
-         WHERE c.fecha BETWEEN :inicio AND :fin
-         ORDER BY c.fecha ASC, c.hora ASC'
-    );
-    $stmt->execute([
+    $sql = 'SELECT c.socio, c.servicio, c.fecha, c.hora,
+                   s.nombre AS socio_nombre, s.telefono AS socio_telefono,
+                   sv.descripcion AS servicio_nombre, sv.duracion, sv.precio
+            FROM citas c
+            INNER JOIN socio s ON c.socio = s.id
+            INNER JOIN servicio sv ON c.servicio = sv.id
+            WHERE c.fecha BETWEEN :inicio AND :fin';
+    $params = [
         ':inicio' => $inicioMes,
         ':fin'    => $finMes,
-    ]);
+    ];
+
+    if ($soloSocioId !== null) {
+        $sql .= ' AND c.socio = :socio_id';
+        $params[':socio_id'] = $soloSocioId;
+    }
+
+    $sql .= ' ORDER BY c.fecha ASC, c.hora ASC';
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
     return $stmt->fetchAll();
 }
 
-// Busca citas por nombre de socio, nombre de servicio o fecha exacta
-function buscarCitas(PDO $pdo, string $criterio, string $valor): array
+// Busca citas por socio, servicio o fecha (opcionalmente acotadas a un socio concreto)
+function buscarCitas(PDO $pdo, string $criterio, string $valor, ?int $soloSocioId = null): array
 {
     $valor = trim($valor);
     if ($valor === '') {
@@ -563,75 +617,101 @@ function buscarCitas(PDO $pdo, string $criterio, string $valor): array
                 INNER JOIN socio s ON c.socio = s.id
                 INNER JOIN servicio sv ON c.servicio = sv.id ';
 
+    $filtroSocio = $soloSocioId !== null ? ' AND c.socio = :socio_id' : '';
+    $params = [];
+    if ($soloSocioId !== null) {
+        $params[':socio_id'] = $soloSocioId;
+    }
+
     if ($criterio === 'fecha') {
-        $stmt = $pdo->prepare($sqlBase . 'WHERE c.fecha = :valor ORDER BY c.hora ASC');
-        $stmt->execute([':valor' => $valor]);
+        $stmt = $pdo->prepare($sqlBase . 'WHERE c.fecha = :valor' . $filtroSocio . ' ORDER BY c.hora ASC');
+        $params[':valor'] = $valor;
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
     if ($criterio === 'servicio') {
-        $stmt = $pdo->prepare($sqlBase . 'WHERE sv.descripcion LIKE :valor ORDER BY c.fecha DESC, c.hora ASC');
-        $stmt->execute([':valor' => '%' . $valor . '%']);
+        $stmt = $pdo->prepare($sqlBase . 'WHERE sv.descripcion LIKE :valor' . $filtroSocio . ' ORDER BY c.fecha DESC, c.hora ASC');
+        $params[':valor'] = '%' . $valor . '%';
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
-    // Por defecto busco por el nombre del socio
-    $stmt = $pdo->prepare($sqlBase . 'WHERE s.nombre LIKE :valor ORDER BY c.fecha DESC, c.hora ASC');
-    $stmt->execute([':valor' => '%' . $valor . '%']);
+    $stmt = $pdo->prepare($sqlBase . 'WHERE s.nombre LIKE :valor' . $filtroSocio . ' ORDER BY c.fecha DESC, c.hora ASC');
+    $params[':valor'] = '%' . $valor . '%';
+    $stmt->execute($params);
     return $stmt->fetchAll();
 }
 
 /* ==========================================================================
-   CONSULTAS DE LA TABLA USUARIOS (SESIONES Y CONTROL DE ACCESO)
+   CONSULTAS DE PRODUCTOS (API REST Y CATÁLOGO)
    ========================================================================== */
 
-// Busca un usuario por su login (incluye el hash de password para password_verify)
-function obtenerUsuarioPorLogin(PDO $pdo, string $login): ?array
-{
-    $stmt = $pdo->prepare(
-        'SELECT id, login, nombre_completo, password, tipo
-         FROM usuarios
-         WHERE login = :login'
-    );
-    $stmt->execute([':login' => $login]);
-    $usuario = $stmt->fetch();
-    return $usuario ?: null;
-}
+// Lista productos con filtros opcionales de texto, categoría y ordenación
+function obtenerProductos(
+    PDO $pdo,
+    string $busqueda = '',
+    string $categoria = '',
+    string $orden = 'nombre_asc'
+): array {
+    $condiciones = [];
+    $params = [];
 
-// Busca un usuario por su ID (sin exponer la contraseña)
-function obtenerUsuarioPorId(PDO $pdo, int $id): ?array
-{
-    $stmt = $pdo->prepare(
-        'SELECT id, login, nombre_completo, tipo
-         FROM usuarios
-         WHERE id = :id'
-    );
-    $stmt->execute([':id' => $id]);
-    $usuario = $stmt->fetch();
-    return $usuario ?: null;
-}
+    $busqueda = trim($busqueda);
+    if ($busqueda !== '') {
+        $condiciones[] = '(nombre LIKE :q_nombre OR descripcion LIKE :q_desc OR categoria LIKE :q_cat)';
+        $patron = '%' . $busqueda . '%';
+        $params[':q_nombre'] = $patron;
+        $params[':q_desc']   = $patron;
+        $params[':q_cat']    = $patron;
+    }
 
-// Lista todos los usuarios registrados (para la vista del administrador)
-function obtenerTodosLosUsuarios(PDO $pdo): array
-{
-    $stmt = $pdo->prepare(
-        'SELECT id, login, nombre_completo, tipo
-         FROM usuarios
-         ORDER BY FIELD(tipo, "admin", "socio", "normal"), id ASC'
-    );
-    $stmt->execute();
+    $categoria = trim($categoria);
+    if ($categoria !== '') {
+        $condiciones[] = 'categoria = :categoria';
+        $params[':categoria'] = $categoria;
+    }
+
+    $ordenMapa = [
+        'nombre_asc'  => 'nombre ASC',
+        'nombre_desc' => 'nombre DESC',
+        'precio_asc'  => 'precio ASC, nombre ASC',
+        'precio_desc' => 'precio DESC, nombre ASC',
+        'recientes'   => 'id DESC',
+    ];
+    $orderBy = $ordenMapa[$orden] ?? 'nombre ASC';
+
+    $sql = 'SELECT id, nombre, descripcion, categoria, precio, stock, imagen FROM producto';
+    if (!empty($condiciones)) {
+        $sql .= ' WHERE ' . implode(' AND ', $condiciones);
+    }
+    $sql .= ' ORDER BY ' . $orderBy;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
     return $stmt->fetchAll();
 }
 
-// Comprueba si un login ya está registrado (opcionalmente excluyendo un ID al editar)
-function existeLoginUsuario(PDO $pdo, string $login, ?int $excluirId = null): bool
+// Busca un producto concreto por ID
+function obtenerProductoPorId(PDO $pdo, int $id): ?array
 {
-    if ($excluirId !== null) {
-        $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE login = :login AND id <> :id');
-        $stmt->execute([':login' => $login, ':id' => $excluirId]);
-    } else {
-        $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE login = :login');
-        $stmt->execute([':login' => $login]);
+    if ($id <= 0) {
+        return null;
     }
-    return (bool) $stmt->fetch();
+    $stmt = $pdo->prepare(
+        'SELECT id, nombre, descripcion, categoria, precio, stock, imagen
+         FROM producto
+         WHERE id = :id'
+    );
+    $stmt->execute([':id' => $id]);
+    $producto = $stmt->fetch();
+    return $producto ?: null;
+}
+
+// Devuelve la lista única de categorías existentes para el filtro de productos
+function obtenerCategoriasProductos(PDO $pdo): array
+{
+    $stmt = $pdo->prepare('SELECT DISTINCT categoria FROM producto ORDER BY categoria ASC');
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b6b4a"/>
+      <stop offset="100%" stop-color="#0f4c75"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <circle cx="200" cy="115" r="56" fill="rgba(255,255,255,0.16)"/>
+  <rect x="170" y="92" width="60" height="50" rx="8" fill="#ffffff" opacity="0.92"/>
+  <path d="M185 92 V82 C185 73 215 73 215 82 V92" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <text x="200" y="208" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Producto Deportivo</text>
+</svg>

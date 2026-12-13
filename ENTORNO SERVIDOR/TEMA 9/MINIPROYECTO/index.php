@@ -1,87 +1,130 @@
 <?php
 /*
  * Página de inicio (index.php).
- * Está en la raíz del proyecto fuera de cualquier carpeta como pide el enunciado.
- * Enseña las 3 últimas noticias ya publicadas, 1 testimonio aleatorio diferente en cada visita
- * y una zona de contacto informativa.
+ * Accesible para cualquier usuario (anónimo, Administrador o Socio/Cliente).
+ * Muestra el menú adaptado al rol, las 3 últimas noticias ya publicadas,
+ * 1 testimonio aleatorio diferente en cada visita y la zona de contacto informativa.
  */
 
-// Arranco la sesión para gestionar autenticación, avisos y el último testimonio mostrado
 require_once 'php/conexion.php';
 require_once 'php/funciones.php';
 
 iniciarSesion();
 
-// Como estamos en la raíz, el prefijo para las rutas relativas es vacío
 $prefijoRuta = '';
 $pdo = obtenerConexion();
 $usuario = usuarioActual();
 $exito = obtenerFlash('exito');
 $error = obtenerFlash('error');
 
-// Cargo solo las 3 últimas noticias cuya fecha de publicación ya haya pasado (o sea hoy)
+// Cargo las 3 últimas noticias ya publicadas (fecha_publicacion <= hoy)
 $ultimasNoticias = obtenerUltimasNoticiasPublicadas($pdo);
 
-// Pido un testimonio distinto al último guardado en sesión y actualizo la sesión con el nuevo
+// Pido un testimonio aleatorio distinto al último guardado en sesión
 $ultimoTestimonioId = isset($_SESSION['ultimo_testimonio_id']) ? (int) $_SESSION['ultimo_testimonio_id'] : null;
 $testimonio = obtenerTestimonioAleatorio($pdo, $ultimoTestimonioId);
 if ($testimonio) {
     $_SESSION['ultimo_testimonio_id'] = (int) $testimonio['id'];
 }
 
-// Pinto la cabecera y el menú común
 renderCabecera('Inicio', 'inicio', $prefijoRuta);
 renderAlertas($exito, $error);
 ?>
 
-<!-- Bloque de bienvenida con accesos directos adaptados a la sesión actual -->
+<!-- Bloque de bienvenida con accesos directos adaptados al tipo de usuario -->
 <section class="hero">
     <div class="hero-texto">
         <span class="etiqueta-hero">
-            <?= $usuario ? 'Sesión activa: ' . e($usuario['nombre_completo']) . ' (' . e($usuario['tipo']) . ')' : 'Gestión del Club Deportivo' ?>
-        </span>
-        <h1>Bienvenido al Panel de Gestión del Club</h1>
-        <p>Administra de forma ágil los socios, el catálogo de servicios, las citas del calendario mensual, los testimonios y las noticias publicadas para tu comunidad deportiva.</p>
-        <div class="hero-acciones">
-            <?php if ($usuario): ?>
-                <a href="php/citas.php" class="btn btn-primario">Ver calendario de citas</a>
-                <a href="php/usuarios.php" class="btn btn-secundario">
-                    <?= $usuario['tipo'] === 'admin' ? 'Gestionar usuarios' : 'Mis datos de usuario' ?>
-                </a>
+            <?php if (!$usuario): ?>
+                Club Deportivo Atlántida
+            <?php elseif (esAdmin()): ?>
+                Panel de Administración
             <?php else: ?>
-                <a href="php/login.php" class="btn btn-primario">Iniciar sesión</a>
-                <a href="php/usuarios.php" class="btn btn-secundario">Crear cuenta de usuario</a>
+                Zona Privada de Socio &middot; <?= e($usuario['nombre']) ?>
+            <?php endif; ?>
+        </span>
+        <h1>
+            <?php if (!$usuario): ?>
+                Bienvenido al Club Deportivo Atlántida
+            <?php elseif (esAdmin()): ?>
+                Panel de Gestión del Administrador
+            <?php else: ?>
+                Hola, <?= e($usuario['nombre']) ?>
+            <?php endif; ?>
+        </h1>
+        <p>
+            <?php if (!$usuario): ?>
+                Descubre nuestros servicios deportivos, conoce la opinión de nuestros socios y accede a tu área privada para consultar tus citas, productos y datos personales.
+            <?php elseif (esAdmin()): ?>
+                Administra de forma integral los socios, el catálogo de servicios, las citas del calendario mensual, las noticias y el inventario de productos del club.
+            <?php else: ?>
+                Consulta tu calendario personal de citas, actualiza tus datos de contacto, comparte tu testimonio y explora los servicios y productos del club.
+            <?php endif; ?>
+        </p>
+        <div class="hero-acciones">
+            <?php if (!$usuario): ?>
+                <a href="php/acceder.php" class="btn btn-primario">Acceder a mi cuenta</a>
+                <a href="php/servicios.php" class="btn btn-secundario">Ver servicios del club</a>
+            <?php elseif (esAdmin()): ?>
+                <a href="php/citas.php" class="btn btn-primario">Ver calendario de citas</a>
+                <a href="php/socios.php" class="btn btn-secundario">Gestionar socios</a>
+            <?php else: ?>
+                <a href="php/citas.php" class="btn btn-primario">Consultar mis citas</a>
+                <a href="php/mis_datos.php" class="btn btn-secundario">Mis datos personales</a>
             <?php endif; ?>
         </div>
     </div>
     <div class="hero-accesos">
-        <?php if ($usuario): ?>
+        <?php if (!$usuario): ?>
+            <a href="php/servicios.php" class="acceso-rapido">
+                <strong>Servicios</strong>
+                <span>Actividades y tarifas</span>
+            </a>
+            <a href="php/testimonios.php" class="acceso-rapido">
+                <strong>Testimonios</strong>
+                <span>Opiniones de socios</span>
+            </a>
+            <a href="php/acceder.php" class="acceso-rapido">
+                <strong>Acceder</strong>
+                <span>Zona privada del club</span>
+            </a>
+            <a href="#contacto" class="acceso-rapido">
+                <strong>Contacto</strong>
+                <span>Información y horarios</span>
+            </a>
+        <?php elseif (esAdmin()): ?>
             <a href="php/socios.php" class="acceso-rapido">
                 <strong>Socios</strong>
                 <span>Altas, búsqueda y edición</span>
             </a>
-            <?php if (puedeAccederAServicios()): ?>
-                <a href="php/servicios.php" class="acceso-rapido">
-                    <strong>Servicios</strong>
-                    <span>Catálogo y tarifas</span>
-                </a>
-            <?php endif; ?>
+            <a href="php/servicios.php" class="acceso-rapido">
+                <strong>Servicios</strong>
+                <span>Catálogo y tarifas</span>
+            </a>
             <a href="php/citas.php" class="acceso-rapido">
                 <strong>Agenda mensual</strong>
                 <span>Calendario y reservas</span>
             </a>
-            <a href="php/usuarios.php" class="acceso-rapido">
-                <strong>Usuarios</strong>
-                <span><?= $usuario['tipo'] === 'admin' ? 'Listado y borrado' : 'Editar mi perfil' ?></span>
+            <a href="php/productos.php" class="acceso-rapido">
+                <strong>Productos</strong>
+                <span>Gestión de tienda (API)</span>
             </a>
         <?php else: ?>
-            <a href="php/login.php" class="acceso-rapido">
-                <strong>Iniciar sesión</strong>
-                <span>Accede con tu login</span>
+            <a href="php/citas.php" class="acceso-rapido">
+                <strong>Mis citas</strong>
+                <span>Tu calendario personal</span>
             </a>
-            <a href="php/usuarios.php" class="acceso-rapido">
-                <strong>Registro</strong>
-                <span>Crea tu cuenta (normal o socio)</span>
+            <a href="php/mis_datos.php" class="acceso-rapido">
+                <strong>Mis datos</strong>
+                <span>Teléfono, foto y clave</span>
+            </a>
+            <a href="php/productos.php" class="acceso-rapido">
+                <strong>Productos</strong>
+                <span>Catálogo del club</span>
+            </a>
+            <a href="php/testimonios.php" class="acceso-rapido">
+                <strong>Testimonios</strong>
+                <span>Comparte tu opinión</span>
             </a>
         <?php endif; ?>
     </div>
@@ -94,7 +137,9 @@ renderAlertas($exito, $error);
             <h2>Últimas noticias</h2>
             <p class="subtitulo-seccion">Las 3 publicaciones más recientes ya disponibles para los socios.</p>
         </div>
-        <a href="php/noticias.php" class="btn btn-contorno">Ver todas las noticias</a>
+        <?php if ($usuario): ?>
+            <a href="php/noticias.php" class="btn btn-contorno">Ver todas las noticias</a>
+        <?php endif; ?>
     </div>
 
     <?php if (empty($ultimasNoticias)): ?>
@@ -109,7 +154,6 @@ renderAlertas($exito, $error);
                     <div class="tarjeta-cuerpo">
                         <span class="fecha-meta">Publicado el <?= e(formatearFecha($noticia['fecha_publicacion'])) ?></span>
                         <h3><?= e($noticia['titulo']) ?></h3>
-                        <!-- Muestro solo los primeros caracteres del cuerpo y un botón para abrirla entera -->
                         <p><?= e(resumirTexto($noticia['contenido'], 135)) ?></p>
                         <a href="php/noticia.php?id=<?= (int) $noticia['id'] ?>" class="btn btn-primario btn-sm">Leer noticia completa</a>
                     </div>
@@ -146,7 +190,7 @@ renderAlertas($exito, $error);
         <?php endif; ?>
     </div>
 
-    <!-- Zona de contacto puramente informativa (el enunciado indica que no se gestiona en servidor) -->
+    <!-- Zona de contacto puramente informativa -->
     <div class="columna-contacto" id="contacto">
         <div class="seccion-cabecera">
             <div>
@@ -181,5 +225,4 @@ renderAlertas($exito, $error);
 </section>
 
 <?php
-// Cierro el main y pinto el pie de página común
 renderPie($prefijoRuta);

@@ -1,54 +1,64 @@
-# Club Deportivo Atlántida (Proyecto DWES - PHP y MySQL)
+# Club Deportivo Atlántida (Proyecto DWES - Sesiones, Autenticación, Autorización y Despliegue)
 
-Esta es la aplicación web que he montado para gestionar un club deportivo usando **PHP**, **MySQL/MariaDB** y **Docker**. La idea es que desde una misma web sencilla se pueda llevar el control diario del club: los socios, los servicios que se ofrecen, las citas del calendario, los testimonios y las noticias.
+Aplicación web para la gestión integral de un club deportivo construida con **PHP 8.2**, **MariaDB 11**, **PDO**, **JavaScript (Fetch API)** y **Docker**. Adapta dinámicamente el menú, las vistas y los permisos según el tipo de usuario conectado (**Anónimo**, **Administrador** o **Socio/Cliente**).
 
-## Cómo arrancarlo con Docker
-
-Para no complicarse instalando Apache y MySQL en el equipo, he dejado todo preparado con Docker Compose. Solo hay que abrir una terminal en la carpeta del proyecto y lanzar:
-
-```bash
-docker compose up -d --build
-```
-
-*(Si estás en Fedora o usas Podman como en mi equipo, funciona igual con `podman compose up -d --build`.)*
-
-Cuando termine de levantar los contenedores, puedes entrar desde el navegador:
-
-- **Web del club:** http://localhost:8080
-- **phpMyAdmin (para ver las tablas):** http://localhost:8081
-
-La primera vez que arranca, MariaDB ejecuta automáticamente el script `sql/club_deportivo.sql`, así que la base de datos `club_deportivo` ya se crea con sus 5 tablas y con datos de prueba listos para trastear.
-
-Si quieres pararlo:
-
-```bash
-docker compose down
-```
-
-Y si en algún momento quieres borrar la base de datos y volver a empezar de cero con los datos iniciales:
+## Cómo arrancarlo con Docker / Podman
 
 ```bash
 docker compose down -v
 docker compose up -d --build
 ```
 
-> **Credenciales de la BD (por si entras en phpMyAdmin o pruebas en local):**
-> Base de datos: `club_deportivo` · Usuario: `club_user` · Contraseña: `club_pass`
+*(En Fedora con Podman: `podman compose down -v && podman compose up -d --build`.)*
 
-## Cómo está organizado el proyecto
+Accesos una vez levantado:
+- **Web del club:** http://localhost:8080
+- **phpMyAdmin:** http://localhost:8081
 
-He intentado mantener las carpetas bien separadas y usando siempre rutas relativas, tal como pide el enunciado:
+> **Credenciales de la BD:** Base de datos `club_deportivo` · Usuario `club_user` · Contraseña `club_pass`
 
-- **`index.php`** (en la raíz, fuera de las carpetas): Es la página principal. Saca el menú, las 3 últimas noticias ya publicadas, un testimonio aleatorio que cambia cada vez que recargas y una zona de contacto informativa.
+## Credenciales de acceso a la aplicación
+
+Todas las contraseñas están cifradas con `password_hash()` y validadas con `password_verify()`:
+
+| Rol | Usuario | Contraseña | ID en BD (`socio`) |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `admin` | `admin` | `0` |
+| **Socio / Cliente** | `laura.m` | `club1234` | `1` |
+| **Otros socios** | `carlos.r`, `elena.t`, `javier.m`, `sofia.h`, `miguel.c` | `club1234` | `2` – `6` |
+
+## Permisos y secciones por tipo de usuario
+
+- **Usuario anónimo (no autenticado):**
+  - Acceso a **Inicio** (3 últimas noticias publicadas, 1 testimonio aleatorio y zona de contacto), **Servicios** (solo listado), **Testimonios** (solo lectura) y **Acceder**.
+  - Cualquier intento de acceder por URL a secciones privadas redirige a `php/acceder.php`.
+- **Administrador (`id = 0`):**
+  - Gestión completa de **Socios** (incluye DNI, email y dirección; nunca puede ver ni modificar su propia cuenta `id = 0`), **Servicios**, **Noticias** (paginado 4 en 4 + alta), **Citas** (calendario completo, búsqueda, alta y cancelación de citas futuras) y **Productos** (CRUD completo vía API REST `php/api_productos.php`).
+  - Lectura completa de **Testimonios**.
+  - Botón **«Cerrar sesión de Administrador»** en el menú.
+- **Socio / Cliente (`id > 0`):**
+  - **Inicio**, **Servicios** (solo listado), **Noticias** (paginado 4 en 4, sin alta).
+  - **Testimonios**: lectura y publicación de nuevos testimonios asociados automáticamente a su usuario.
+  - **Mis citas**: calendario mensual interactivo filtrado exclusivamente a sus propias citas (servicio, fecha y hora), en modo solo lectura.
+  - **Mis datos personales**: consulta de su ficha completa y modificación exclusiva de **teléfono**, **foto** y **contraseña** (nunca DNI, nombre ni usuario).
+  - **Productos**: catálogo interactivo de solo consulta con búsqueda instantánea, filtro por categoría, ordenación y modal de detalle vía `fetch()`.
+  - Botón **«Cerrar sesión de [Nombre]»** en el menú.
+
+## Organización del proyecto
+
+- **`index.php`**: portada principal adaptada al rol.
 - **`php/`**:
-  - `conexion.php`: La conexión con PDO a MariaDB/MySQL (coge las variables de Docker si están definidas, o usa los valores por defecto en local).
-  - `funciones.php`: Aquí tengo las funciones comunes para no repetir código: la cabecera con el menú, el pie de página, la subida de imágenes y todas las consultas preparadas a la base de datos.
-  - `socios.php`: Listado de socios con su foto en miniatura y todos sus datos, alta de nuevos socios, edición y buscador por nombre o teléfono.
-  - `servicios.php`: Listado ordenado alfabéticamente, alta, modificación y búsqueda solo por nombre (no deja borrar servicios).
-  - `testimonios.php`: Listado ordenado del más reciente al más antiguo y formulario para añadir nuevos (sin búsqueda, edición ni borrado).
-  - `noticias.php` y `noticia.php`: Formulario para subir noticias eligiendo fecha de publicación, listado paginado de 4 en 4 y vista para leer la noticia entera (tampoco se pueden buscar, editar ni borrar).
-  - `citas.php`: Calendario mensual (empieza en el mes actual y permite moverse por meses), detalle de las citas de cada día, buscador por socio/servicio/fecha, alta controlando que no sea fecha pasada ni se repita socio a la misma hora, y cancelación solo para citas futuras (de mañana en adelante).
-- **`estilos/`**: El archivo `estilos.css` con todo el diseño responsive.
-- **`javascript/`**: El archivo `app.js` con detalles rápidos en cliente (vista previa al elegir una foto o confirmación antes de borrar una cita).
-- **`imagenes/`**: Logo del club, imágenes de ejemplo en SVG y las subcarpetas `socios/` y `noticias/` donde se guardan las fotos que se suben desde los formularios.
-- **`sql/`**: El script `club_deportivo.sql` con la creación de la base de datos, las relaciones y los datos iniciales de prueba.
+  - `conexion.php`: conexión singleton PDO.
+  - `funciones.php`: sesiones, autorización (`requerirAutenticacion`, `requerirAdmin`, `requerirSocio`), cabecera/pie dinámicos, subida de imágenes y consultas preparadas.
+  - `acceder.php` y `logout.php`: inicio y cierre de sesión.
+  - `socios.php`: gestión de clientes (solo Admin, excluyendo `id = 0`).
+  - `servicios.php`: catálogo de servicios (CRUD Admin / solo lectura anónimo y Socio).
+  - `testimonios.php`: testimonios (publicación exclusiva de Socio / lectura para todos).
+  - `noticias.php` y `noticia.php`: archivo paginado de 4 en 4 y detalle de noticia.
+  - `citas.php`: agenda completa para Admin y *Mis citas* (solo lectura) para Socio.
+  - `mis_datos.php`: ficha y edición restringida para Socio (bloqueada a Admin y anónimos).
+  - `productos.php` y `api_productos.php`: API REST JSON y vistas diferenciadas de Productos.
+- **`estilos/estilos.css`**: hoja de estilos responsive.
+- **`javascript/app.js`**: previsualización de fotos, confirmaciones y cliente Fetch para Productos.
+- **`imagenes/`**: logo y recursos SVG en `socios/`, `noticias/` y `productos/`.
+- **`sql/club_deportivo.sql`**: creación de tablas (`socio`, `servicio`, `testimonio`, `noticia`, `citas`, `producto`) y datos iniciales.

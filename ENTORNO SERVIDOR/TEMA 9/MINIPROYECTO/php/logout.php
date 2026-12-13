@@ -1,17 +1,16 @@
 <?php
 /*
- * Cierre de sesión.
- * Limpia las variables de sesión, invalida la cookie de sesión y destruye la sesión actual.
+ * Cierre de sesión para Administrador y Socio/Cliente.
+ * Limpia los datos de sesión, elimina la cookie y redirige a la portada.
  */
 
 require_once 'funciones.php';
 
 iniciarSesion();
 
-// Vacío los datos de sesión
+$nombreAnterior = $_SESSION['usuario']['nombre'] ?? null;
 $_SESSION = [];
 
-// Borro la cookie de sesión en el navegador si se usan cookies
 if (ini_get('session.use_cookies')) {
     $params = session_get_cookie_params();
     setcookie(
@@ -27,8 +26,10 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-// Arranco una sesión nueva solo para enseñar el mensaje de confirmación en la portada
 session_start();
-establecerFlash('exito', 'Has cerrado sesión correctamente.');
+$mensaje = $nombreAnterior
+    ? 'Has cerrado la sesión de ' . $nombreAnterior . ' correctamente.'
+    : 'Has cerrado sesión correctamente.';
+establecerFlash('exito', $mensaje);
 header('Location: ../index.php');
 exit;

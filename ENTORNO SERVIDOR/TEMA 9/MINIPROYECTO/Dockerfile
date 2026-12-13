@@ -19,7 +19,7 @@ WORKDIR /var/www/html
 COPY . /var/www/html/
 
 # Asegurar permisos de escritura en las carpetas de imágenes subidas por el usuario
-RUN mkdir -p /var/www/html/imagenes/socios /var/www/html/imagenes/noticias \
+RUN mkdir -p /var/www/html/imagenes/socios /var/www/html/imagenes/noticias /var/www/html/imagenes/productos \
     && chown -R www-data:www-data /var/www/html/imagenes \
     && chmod -R 775 /var/www/html/imagenes
 
