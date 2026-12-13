@@ -10,6 +10,7 @@ require_once 'conexion.php';
 require_once 'funciones.php';
 
 $prefijoRuta = '../';
+requerirAutenticacion($prefijoRuta, ['admin', 'socio', 'normal']);
 $pdo = obtenerConexion();
 
 $error = null;

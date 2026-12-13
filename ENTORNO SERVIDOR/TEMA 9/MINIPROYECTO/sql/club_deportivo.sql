@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Script de creación e inicialización de la base de datos: club_deportivo
--- Incluye exactamente las 5 tablas que pide el enunciado:
--- socio, servicio, testimonio, noticia y citas.
+-- Incluye las tablas del club (socio, servicio, testimonio, noticia, citas)
+-- y la tabla usuarios para la gestión de sesiones y control de acceso.
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS club_deportivo
@@ -18,6 +18,16 @@ DROP TABLE IF EXISTS testimonio;
 DROP TABLE IF EXISTS noticia;
 DROP TABLE IF EXISTS servicio;
 DROP TABLE IF EXISTS socio;
+DROP TABLE IF EXISTS usuarios;
+
+-- Tabla usuarios: credenciales de acceso a la aplicación (admin, socio o normal)
+CREATE TABLE usuarios (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    login VARCHAR(50) NOT NULL UNIQUE,
+    nombre_completo VARCHAR(120) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    tipo ENUM('admin', 'socio', 'normal') NOT NULL DEFAULT 'normal'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tabla socio: datos personales, credenciales, teléfono y ruta relativa de la foto
 CREATE TABLE socio (
@@ -80,6 +90,15 @@ CREATE TABLE citas (
 -- ============================================================================
 -- DATOS DE EJEMPLO PARA PROBAR TODA LA APLICACIÓN DESDE EL PRIMER ARRANQUE
 -- ============================================================================
+
+-- Usuarios de acceso con contraseñas cifradas mediante password_hash():
+-- - Único usuario admin (creado manualmente en BD/phpMyAdmin): login "admin" / clave "admin"
+-- - Usuario socio de prueba: login "socio1" / clave "1234"
+-- - Usuario normal de prueba: login "normal1" / clave "1234"
+INSERT INTO usuarios (login, nombre_completo, password, tipo) VALUES
+('admin', 'Administrador del Club', '$2y$12$IAEFGbktbzDTKxPrgw77D.xGNEdcUDlN.mYBz8mE1ANqZCHMH.KnC', 'admin'),
+('socio1', 'Laura Martínez Gómez', '$2y$12$YWGI.OqnK0UuIziNe7GfmOtkQz.7OGtp7hX2IUqT80vqN2Pi6Cbrq', 'socio'),
+('normal1', 'Pedro Sánchez Romero', '$2y$12$YWGI.OqnK0UuIziNe7GfmOtkQz.7OGtp7hX2IUqT80vqN2Pi6Cbrq', 'normal');
 
 -- 6 socios de prueba (la contraseña cifrada de ejemplo es "club1234")
 INSERT INTO socio (nombre, edad, usuario, password, telefono, foto) VALUES

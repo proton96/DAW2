@@ -8,6 +8,7 @@ require_once 'conexion.php';
 require_once 'funciones.php';
 
 $prefijoRuta = '../';
+requerirAutenticacion($prefijoRuta, ['admin', 'socio', 'normal']);
 $pdo = obtenerConexion();
 
 // Cojo el ID de la URL y busco esa noticia en la base de datos

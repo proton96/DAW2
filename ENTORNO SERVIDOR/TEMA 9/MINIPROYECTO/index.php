@@ -6,15 +6,18 @@
  * y una zona de contacto informativa.
  */
 
-// Arranco la sesión para acordarme del último testimonio que salió y no repetirlo al recargar
-session_start();
-
+// Arranco la sesión para gestionar autenticación, avisos y el último testimonio mostrado
 require_once 'php/conexion.php';
 require_once 'php/funciones.php';
+
+iniciarSesion();
 
 // Como estamos en la raíz, el prefijo para las rutas relativas es vacío
 $prefijoRuta = '';
 $pdo = obtenerConexion();
+$usuario = usuarioActual();
+$exito = obtenerFlash('exito');
+$error = obtenerFlash('error');
 
 // Cargo solo las 3 últimas noticias cuya fecha de publicación ya haya pasado (o sea hoy)
 $ultimasNoticias = obtenerUltimasNoticiasPublicadas($pdo);
@@ -28,36 +31,59 @@ if ($testimonio) {
 
 // Pinto la cabecera y el menú común
 renderCabecera('Inicio', 'inicio', $prefijoRuta);
+renderAlertas($exito, $error);
 ?>
 
-<!-- Bloque de bienvenida con accesos directos a las secciones principales -->
+<!-- Bloque de bienvenida con accesos directos adaptados a la sesión actual -->
 <section class="hero">
     <div class="hero-texto">
-        <span class="etiqueta-hero">Gestión del Club Deportivo</span>
+        <span class="etiqueta-hero">
+            <?= $usuario ? 'Sesión activa: ' . e($usuario['nombre_completo']) . ' (' . e($usuario['tipo']) . ')' : 'Gestión del Club Deportivo' ?>
+        </span>
         <h1>Bienvenido al Panel de Gestión del Club</h1>
         <p>Administra de forma ágil los socios, el catálogo de servicios, las citas del calendario mensual, los testimonios y las noticias publicadas para tu comunidad deportiva.</p>
         <div class="hero-acciones">
-            <a href="php/citas.php" class="btn btn-primario">Ver calendario de citas</a>
-            <a href="php/socios.php" class="btn btn-secundario">Gestionar socios</a>
+            <?php if ($usuario): ?>
+                <a href="php/citas.php" class="btn btn-primario">Ver calendario de citas</a>
+                <a href="php/usuarios.php" class="btn btn-secundario">
+                    <?= $usuario['tipo'] === 'admin' ? 'Gestionar usuarios' : 'Mis datos de usuario' ?>
+                </a>
+            <?php else: ?>
+                <a href="php/login.php" class="btn btn-primario">Iniciar sesión</a>
+                <a href="php/usuarios.php" class="btn btn-secundario">Crear cuenta de usuario</a>
+            <?php endif; ?>
         </div>
     </div>
     <div class="hero-accesos">
-        <a href="php/socios.php" class="acceso-rapido">
-            <strong>Socios</strong>
-            <span>Altas, búsqueda y edición</span>
-        </a>
-        <a href="php/servicios.php" class="acceso-rapido">
-            <strong>Servicios</strong>
-            <span>Catálogo y tarifas</span>
-        </a>
-        <a href="php/citas.php" class="acceso-rapido">
-            <strong>Agenda mensual</strong>
-            <span>Calendario y reservas</span>
-        </a>
-        <a href="php/noticias.php" class="acceso-rapido">
-            <strong>Noticias</strong>
-            <span>Publicaciones del club</span>
-        </a>
+        <?php if ($usuario): ?>
+            <a href="php/socios.php" class="acceso-rapido">
+                <strong>Socios</strong>
+                <span>Altas, búsqueda y edición</span>
+            </a>
+            <?php if (puedeAccederAServicios()): ?>
+                <a href="php/servicios.php" class="acceso-rapido">
+                    <strong>Servicios</strong>
+                    <span>Catálogo y tarifas</span>
+                </a>
+            <?php endif; ?>
+            <a href="php/citas.php" class="acceso-rapido">
+                <strong>Agenda mensual</strong>
+                <span>Calendario y reservas</span>
+            </a>
+            <a href="php/usuarios.php" class="acceso-rapido">
+                <strong>Usuarios</strong>
+                <span><?= $usuario['tipo'] === 'admin' ? 'Listado y borrado' : 'Editar mi perfil' ?></span>
+            </a>
+        <?php else: ?>
+            <a href="php/login.php" class="acceso-rapido">
+                <strong>Iniciar sesión</strong>
+                <span>Accede con tu login</span>
+            </a>
+            <a href="php/usuarios.php" class="acceso-rapido">
+                <strong>Registro</strong>
+                <span>Crea tu cuenta (normal o socio)</span>
+            </a>
+        <?php endif; ?>
     </div>
 </section>
 

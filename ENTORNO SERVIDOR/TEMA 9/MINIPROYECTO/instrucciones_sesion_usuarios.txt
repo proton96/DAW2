@@ -1,0 +1,12 @@
+Sobre la aplicación vista en clase que la tenéis en el campus en el tema 10 "sesiones version final"
+
+- Añadir una base de datos con una tabla de usuarios donde cada usuario tiene id (autoincrement), login de usuario, nombre completo, password y tipo de usuario.
+- El tipo de usuario puede ser admin (solo un usuario), socio o normal.
+- Las contraseñas se deben cifrar para guardarse en la base de datos usando password_hash() y password_verify() (buscar información sobre como usarlos)
+- El usuario admin puede entrar en todas las secciones.
+- El usuario normal puede entrar en todas las secciones excepto en servicios.
+- El usuario socio es lo mismo que normal pero pudiendo entrar en servicios.
+- Existirá una nuevo sección llamada usuarios. Si el usuario no ha iniciado sesión se deberá mostrar un formulario de registro de usuario para meter los datos mencionados en la 	base de datos, teniendo en cuenta que no se puede crear un nuevo admin. Solo existe uno y se creará a mano desde phpmyadmin.
+- No puede haber dos usuarios con el mismo login de usuario
+- Si el usuario ha iniciado sesión y es de tipo normal o socio, verá un formulario relleno con sus datos, donde podrá modificarlos (el password no puede verse), excepto el tipo 	de usuario.
+- Si es el usuario admin entra en la sección de usuario, vera una lista de usuarios y podrá borrarlos con un botón.

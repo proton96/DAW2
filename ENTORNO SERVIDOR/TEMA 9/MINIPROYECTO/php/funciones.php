@@ -1,10 +1,89 @@
 <?php
 /*
  * Archivo central de funciones del proyecto.
- * Aquí tengo todo lo reutilizable: utilidades para fechas/textos, la subida de imágenes,
- * las funciones que pintan la cabecera y el pie de página (para no repetir HTML en cada sección)
+ * Aquí tengo todo lo reutilizable: utilidades para fechas/textos, sesiones y control de acceso,
+ * la subida de imágenes, las funciones que pintan la cabecera y el pie de página
  * y todas las consultas preparadas a la base de datos.
  */
+
+// Arranca la sesión PHP solo si no estaba iniciada todavía
+function iniciarSesion(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+}
+
+// Guarda un mensaje temporal en sesión para mostrarlo tras una redirección
+function establecerFlash(string $tipo, string $mensaje): void
+{
+    iniciarSesion();
+    $_SESSION['flash_' . $tipo] = $mensaje;
+}
+
+// Recupera y borra un mensaje temporal guardado en sesión
+function obtenerFlash(string $tipo): ?string
+{
+    iniciarSesion();
+    $clave = 'flash_' . $tipo;
+    if (!isset($_SESSION[$clave])) {
+        return null;
+    }
+    $mensaje = (string) $_SESSION[$clave];
+    unset($_SESSION[$clave]);
+    return $mensaje;
+}
+
+// Devuelve los datos del usuario autenticado o null si es anónimo
+function usuarioActual(): ?array
+{
+    iniciarSesion();
+    if (!isset($_SESSION['usuario']) || !is_array($_SESSION['usuario'])) {
+        return null;
+    }
+    return $_SESSION['usuario'];
+}
+
+// Indica si hay una sesión de usuario iniciada
+function estaAutenticado(): bool
+{
+    return usuarioActual() !== null;
+}
+
+// Comprueba si el usuario autenticado tiene alguno de los tipos indicados
+function esTipoUsuario(string ...$tipos): bool
+{
+    $usuario = usuarioActual();
+    if (!$usuario) {
+        return false;
+    }
+    return in_array($usuario['tipo'] ?? '', $tipos, true);
+}
+
+// Comprueba si el usuario actual puede acceder a la sección de Servicios (admin o socio, nunca normal)
+function puedeAccederAServicios(): bool
+{
+    return esTipoUsuario('admin', 'socio');
+}
+
+// Protege una sección: obliga a iniciar sesión y comprueba si el tipo de usuario tiene permiso
+function requerirAutenticacion(string $prefijoRuta = '../', array $tiposPermitidos = ['admin', 'socio', 'normal']): void
+{
+    iniciarSesion();
+    $usuario = usuarioActual();
+
+    if (!$usuario) {
+        establecerFlash('error', 'Debes iniciar sesión para acceder a esa sección.');
+        header('Location: ' . $prefijoRuta . 'php/login.php');
+        exit;
+    }
+
+    if (!in_array($usuario['tipo'], $tiposPermitidos, true)) {
+        establecerFlash('error', 'Tu tipo de usuario (' . $usuario['tipo'] . ') no tiene permiso para acceder a esa sección.');
+        header('Location: ' . $prefijoRuta . 'index.php');
+        exit;
+    }
+}
 
 // Limpia cualquier dato antes de pintarlo en HTML para evitar problemas con comillas o etiquetas
 function e($valor): string
@@ -142,14 +221,31 @@ function renderAlertas(?string $exito = null, ?string $error = null): void
  */
 function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRuta = ''): void
 {
-    $enlaces = [
-        'inicio'      => ['texto' => 'Inicio',      'href' => $prefijoRuta . 'index.php'],
-        'socios'      => ['texto' => 'Socios',      'href' => $prefijoRuta . 'php/socios.php'],
-        'servicios'   => ['texto' => 'Servicios',   'href' => $prefijoRuta . 'php/servicios.php'],
-        'testimonios' => ['texto' => 'Testimonios', 'href' => $prefijoRuta . 'php/testimonios.php'],
-        'noticias'    => ['texto' => 'Noticias',    'href' => $prefijoRuta . 'php/noticias.php'],
-        'citas'       => ['texto' => 'Citas',       'href' => $prefijoRuta . 'php/citas.php'],
-    ];
+    iniciarSesion();
+    $usuario = usuarioActual();
+
+    if (!$usuario) {
+        // Sin sesión iniciada: portada, registro en Usuarios y acceso a Login
+        $enlaces = [
+            'inicio'   => ['texto' => 'Inicio',   'href' => $prefijoRuta . 'index.php'],
+            'usuarios' => ['texto' => 'Usuarios', 'href' => $prefijoRuta . 'php/usuarios.php'],
+        ];
+    } else {
+        $enlaces = [
+            'inicio' => ['texto' => 'Inicio', 'href' => $prefijoRuta . 'index.php'],
+            'socios' => ['texto' => 'Socios', 'href' => $prefijoRuta . 'php/socios.php'],
+        ];
+
+        // El usuario normal puede entrar en todas las secciones excepto Servicios; admin y socio sí pueden
+        if (puedeAccederAServicios()) {
+            $enlaces['servicios'] = ['texto' => 'Servicios', 'href' => $prefijoRuta . 'php/servicios.php'];
+        }
+
+        $enlaces['testimonios'] = ['texto' => 'Testimonios', 'href' => $prefijoRuta . 'php/testimonios.php'];
+        $enlaces['noticias']    = ['texto' => 'Noticias',    'href' => $prefijoRuta . 'php/noticias.php'];
+        $enlaces['citas']       = ['texto' => 'Citas',       'href' => $prefijoRuta . 'php/citas.php'];
+        $enlaces['usuarios']    = ['texto' => 'Usuarios',    'href' => $prefijoRuta . 'php/usuarios.php'];
+    }
     ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -178,6 +274,23 @@ function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRu
                             </a>
                         </li>
                     <?php endforeach; ?>
+                    <?php if ($usuario): ?>
+                        <li class="menu-usuario-estado">
+                            <span class="badge-usuario-nav" title="Sesión activa">
+                                <?= e($usuario['login']) ?> (<?= e($usuario['tipo']) ?>)
+                            </span>
+                            <a href="<?= e($prefijoRuta . 'php/logout.php') ?>" class="btn-nav-sesion btn-nav-salir">
+                                Cerrar sesión
+                            </a>
+                        </li>
+                    <?php else: ?>
+                        <li>
+                            <a href="<?= e($prefijoRuta . 'php/login.php') ?>"
+                               class="btn-nav-sesion <?= $seccionActiva === 'login' ? 'activo' : '' ?>">
+                                Iniciar sesión
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </nav>
         </div>
@@ -190,6 +303,7 @@ function renderCabecera(string $titulo, string $seccionActiva, string $prefijoRu
 // Cierra el <main>, pinta el footer común de toda la web y carga el JavaScript
 function renderPie(string $prefijoRuta = ''): void
 {
+    $usuario = usuarioActual();
     ?>
     </main>
 
@@ -203,11 +317,20 @@ function renderPie(string $prefijoRuta = ''): void
                 <h4>Secciones</h4>
                 <ul class="pie-enlaces">
                     <li><a href="<?= e($prefijoRuta . 'index.php') ?>">Inicio</a></li>
-                    <li><a href="<?= e($prefijoRuta . 'php/socios.php') ?>">Socios</a></li>
-                    <li><a href="<?= e($prefijoRuta . 'php/servicios.php') ?>">Servicios</a></li>
-                    <li><a href="<?= e($prefijoRuta . 'php/testimonios.php') ?>">Testimonios</a></li>
-                    <li><a href="<?= e($prefijoRuta . 'php/noticias.php') ?>">Noticias</a></li>
-                    <li><a href="<?= e($prefijoRuta . 'php/citas.php') ?>">Citas</a></li>
+                    <?php if ($usuario): ?>
+                        <li><a href="<?= e($prefijoRuta . 'php/socios.php') ?>">Socios</a></li>
+                        <?php if (puedeAccederAServicios()): ?>
+                            <li><a href="<?= e($prefijoRuta . 'php/servicios.php') ?>">Servicios</a></li>
+                        <?php endif; ?>
+                        <li><a href="<?= e($prefijoRuta . 'php/testimonios.php') ?>">Testimonios</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/noticias.php') ?>">Noticias</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/citas.php') ?>">Citas</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/usuarios.php') ?>">Usuarios</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/logout.php') ?>">Cerrar sesión</a></li>
+                    <?php else: ?>
+                        <li><a href="<?= e($prefijoRuta . 'php/usuarios.php') ?>">Usuarios (Registro)</a></li>
+                        <li><a href="<?= e($prefijoRuta . 'php/login.php') ?>">Iniciar sesión</a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
             <div class="pie-col">
@@ -456,4 +579,59 @@ function buscarCitas(PDO $pdo, string $criterio, string $valor): array
     $stmt = $pdo->prepare($sqlBase . 'WHERE s.nombre LIKE :valor ORDER BY c.fecha DESC, c.hora ASC');
     $stmt->execute([':valor' => '%' . $valor . '%']);
     return $stmt->fetchAll();
+}
+
+/* ==========================================================================
+   CONSULTAS DE LA TABLA USUARIOS (SESIONES Y CONTROL DE ACCESO)
+   ========================================================================== */
+
+// Busca un usuario por su login (incluye el hash de password para password_verify)
+function obtenerUsuarioPorLogin(PDO $pdo, string $login): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, login, nombre_completo, password, tipo
+         FROM usuarios
+         WHERE login = :login'
+    );
+    $stmt->execute([':login' => $login]);
+    $usuario = $stmt->fetch();
+    return $usuario ?: null;
+}
+
+// Busca un usuario por su ID (sin exponer la contraseña)
+function obtenerUsuarioPorId(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, login, nombre_completo, tipo
+         FROM usuarios
+         WHERE id = :id'
+    );
+    $stmt->execute([':id' => $id]);
+    $usuario = $stmt->fetch();
+    return $usuario ?: null;
+}
+
+// Lista todos los usuarios registrados (para la vista del administrador)
+function obtenerTodosLosUsuarios(PDO $pdo): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, login, nombre_completo, tipo
+         FROM usuarios
+         ORDER BY FIELD(tipo, "admin", "socio", "normal"), id ASC'
+    );
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+// Comprueba si un login ya está registrado (opcionalmente excluyendo un ID al editar)
+function existeLoginUsuario(PDO $pdo, string $login, ?int $excluirId = null): bool
+{
+    if ($excluirId !== null) {
+        $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE login = :login AND id <> :id');
+        $stmt->execute([':login' => $login, ':id' => $excluirId]);
+    } else {
+        $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE login = :login');
+        $stmt->execute([':login' => $login]);
+    }
+    return (bool) $stmt->fetch();
 }

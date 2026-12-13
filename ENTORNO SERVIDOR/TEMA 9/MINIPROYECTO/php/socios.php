@@ -10,6 +10,7 @@ require_once 'funciones.php';
 
 // Como este archivo está dentro de php/, subo un nivel para enlaces, CSS e imágenes
 $prefijoRuta = '../';
+requerirAutenticacion($prefijoRuta, ['admin', 'socio', 'normal']);
 $pdo = obtenerConexion();
 
 $error = null;

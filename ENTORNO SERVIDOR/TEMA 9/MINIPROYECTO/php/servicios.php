@@ -10,6 +10,8 @@ require_once 'conexion.php';
 require_once 'funciones.php';
 
 $prefijoRuta = '../';
+// Solo admin y socio pueden entrar en Servicios (el usuario normal no tiene acceso)
+requerirAutenticacion($prefijoRuta, ['admin', 'socio']);
 $pdo = obtenerConexion();
 
 $error = null;
