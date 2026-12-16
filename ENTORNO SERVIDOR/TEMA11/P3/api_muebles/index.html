@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de Muebles · API REST PHP + MySQL</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-contenido">
+      <div>
+        <p class="subtitulo-superior">DWES · RA7 · Práctica 03</p>
+        <h1>Catálogo de Muebles</h1>
+        <p class="descripcion">Explora el catálogo cargado desde MySQL a través de <code>muebles_api.php</code>.</p>
+      </div>
+      <div class="url-box" aria-live="polite">
+        <span class="url-etiqueta">Última petición GET</span>
+        <code id="ultima-peticion">muebles_api.php?page=1&amp;limit=6</code>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor layout">
+    <aside class="panel-filtros" aria-label="Filtros del catálogo">
+      <form id="form-filtros" novalidate>
+        <div class="campo">
+          <label for="filtro-titulo">Buscar por título</label>
+          <input
+            type="search"
+            id="filtro-titulo"
+            name="title"
+            placeholder="Ej. sofá, mesa, silla..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta-grupo">Marca</span>
+          <div class="lista-marcas" id="lista-marcas" role="group" aria-label="Filtrar por marca">
+            <button type="button" class="btn-marca activa" data-company="">Todas</button>
+            <button type="button" class="btn-marca" data-company="Ikea">Ikea</button>
+            <button type="button" class="btn-marca" data-company="Marcos">Marcos</button>
+            <button type="button" class="btn-marca" data-company="Caressa">Caressa</button>
+            <button type="button" class="btn-marca" data-company="Liddy">Liddy</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <div class="fila-etiqueta">
+            <label for="filtro-precio">Precio máximo</label>
+            <strong id="valor-precio">Sin límite</strong>
+          </div>
+          <input
+            type="range"
+            id="filtro-precio"
+            name="price"
+            min="20"
+            max="260"
+            step="5"
+            value="260"
+          >
+          <div class="escala-precio">
+            <span>20 €</span>
+            <span>260 € (Todos)</span>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-limite">Muebles por página</label>
+          <select id="filtro-limite" name="limit">
+            <option value="4">4 por página</option>
+            <option value="6" selected>6 por página</option>
+            <option value="8">8 por página</option>
+            <option value="12">12 por página</option>
+          </select>
+        </div>
+
+        <div class="acciones-filtros">
+          <button type="submit" class="btn-primario">Aplicar filtros</button>
+          <button type="button" id="btn-limpiar" class="btn-secundario">Limpiar</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="zona-catalogo" aria-label="Resultados del catálogo">
+      <div class="barra-estado">
+        <p id="resumen-resultados">Cargando catálogo...</p>
+      </div>
+
+      <div id="mensaje-estado" class="mensaje-estado oculto" role="status" aria-live="polite"></div>
+
+      <div id="grid-muebles" class="grid-muebles"></div>
+
+      <nav id="paginacion" class="paginacion" aria-label="Paginación del catálogo"></nav>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
